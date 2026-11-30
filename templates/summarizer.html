@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Note Summarizer | StudyAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <h2>🎓 StudyAI</h2>
+
+    <p class="menu-title">MENU</p>
+
+    <a href="/">⌂ Dashboard</a>
+    <a href="/summarizer" class="active">📄 Note Summarizer</a>
+    <a href="/#questions">❓ Question Generator</a>
+    <a href="/#planner">🗓 Study Planner</a>
+    <a href="/#quiz">📝 AI Quiz</a>
+    <a href="/#progress">📊 Progress</a>
+
+    <div class="sidebar-bottom">
+        <h3>AI Powered Learning</h3>
+        <p>Study smarter, not harder.</p>
+    </div>
+</aside>
+
+<main class="content">
+
+    <header>
+        <div>
+            <h1>Note Summarizer 📄</h1>
+            <p>Convert your lengthy notes into short summaries.</p>
+        </div>
+        <div class="profile">Student</div>
+    </header>
+
+    <section class="tool-box">
+
+        <h2>Summarize Your Study Notes</h2>
+
+        <p class="description">
+            Enter your notes or upload a PDF/TXT file to generate
+            a short summary.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label for="notes">Enter Your Notes</label>
+
+            <textarea
+                id="notes"
+                name="notes"
+                placeholder="Paste your study notes here..."
+            >{{ original_text if not error else '' }}</textarea>
+
+            <div class="or-text">OR UPLOAD YOUR FILE</div>
+
+            <label for="file">Choose PDF or TXT file</label>
+            <input
+                type="file"
+                id="file"
+                name="file"
+                accept=".pdf,.txt"
+            >
+
+            <button type="submit" class="summarize-btn">
+                ✨ Generate Summary
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        {% if summary %}
+            <div class="result-box">
+                <h2>✨ Your Summary</h2>
+                <p>{{ summary }}</p>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+
+    <footer>
+        AI-Powered Smart Study Assistant | Learn • Practice • Improve
+    </footer>
+
+</main>
+</body>
+</html>

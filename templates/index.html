@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Study Assistant</title>    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<h2>Welcome, {{ student_name }}!</h2>
+<p>Your Personal Smart Study Dashboard</p>
+
+<aside class="sidebar">
+    <h2>🎓 StudyAI</h2>
+
+    <p class="menu-title">MENU</p>
+
+    <a href="/" class="active">⌂ Dashboard</a>
+    <a href="/subjects">📚 My Subjects</a>
+    <a href="/summarizer">📄 Note Summarizer</a>
+    <a href="/question-generator">❓ Question Generator</a>
+    <a href="/planner">🗓 Study Planner</a>
+    <a href="/quiz">📝 AI Quiz</a>
+    <a href="/progress">📊 Study Progress</a>
+    <a href="/logout">🚪 Logout</a>
+
+    <div class="sidebar-bottom">
+        <h3>AI Powered Learning</h3>
+        <p>Study smarter, not harder.</p>
+    </div>
+</aside>
+
+<main class="content">
+
+    <header>
+        <div>
+            <h1>Welcome to StudyAI 👋</h1>
+            <p>Your personal AI-powered learning assistant</p>
+        </div>
+        <div class="profile">{{ student_name }}</div>
+    </header>
+
+    <section class="hero">
+        <div>
+            <span class="tag">YOUR SMART STUDY PARTNER</span>
+            <h2>Make Your Learning<br>Smarter & Easier</h2>
+            <p>
+                Summarize notes, prepare important questions
+                and improve your study routine with StudyAI.
+            </p>
+
+            <a href="/summarizer" class="hero-btn">
+                Try Note Summarizer →
+            </a>
+        </div>
+
+        <div class="hero-icon">📚</div>
+    </section>
+
+
+    <section class="stats-container">
+
+        <div class="stat-card">
+            <h3>Total Subjects</h3>
+            <h1>{{ total_subjects }}</h1>
+            <p>Your added subjects</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed Subjects</h3>
+            <h1>{{ completed_subjects }}</h1>
+            <p>Subjects completed</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Quizzes Attempted</h3>
+            <h1>{{ quizzes_attempted }}</h1>
+            <p>Total quizzes taken</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Average Quiz Score</h3>
+            <h1>{{ average_score }}%</h1>
+            <p>Your average performance</p>
+        </div>
+
+    </section>
+
+    <h2 class="section-title">Your Study Workspace</h2>
+<section class="quote-card">
+    <h3>🌟 Daily Motivation</h3>
+    <p>"{{ daily_quote }}"</p>
+</section>
+    <div class="cards">
+
+        <a href="/subjects" class="card">
+            <div class="card-icon">📚</div>
+            <h3>My Subjects</h3>
+            <p>Add subjects and track your syllabus completion.</p>
+            <span class="status available">Available Now</span>
+        </a>
+
+        <a href="/summarizer" class="card">
+            <div class="card-icon">📄</div>
+            <h3>Note Summarizer</h3>
+            <p>Convert lengthy notes into simple and short summaries.</p>
+            <span class="status available">Available Now</span>
+        </a>
+
+        <a href="/question-generator" class="card">
+            <div class="card-icon">❓</div>
+            <h3>Question Generator</h3>
+            <p>Generate important questions from your study materials.</p>
+            <span class="status available">Available Now</span>
+        </a>
+
+        <a href="/planner" class="card">
+            <div class="card-icon">🗓️</div>
+            <h3>Smart Study Planner</h3>
+            <p>Organize your subjects and create a study timetable.</p>
+            <span class="status available">Available Now</span>
+        </a>
+
+        <a href="/quiz" class="card">
+            <div class="card-icon">📝</div>
+            <h3>AI Quiz Generator</h3>
+            <p>Practice MCQs and test your knowledge.</p>
+            <span class="status available">Available Now</span>
+        </a>
+
+        <a href="/progress" class="card">
+            <div class="card-icon">📊</div>
+            <h3>Progress Tracking</h3>
+            <p>Monitor your completed subjects and quiz performance.</p>
+            <span class="status available">Available Now</span>
+        </a>
+
+        
+        <div class="card">
+            <div class="card-icon">💡</div>
+            <h3>Study Tips</h3>
+            <p>Improve your daily learning with these useful study habits.</p>
+
+            <ul class="study-tips-list">
+                <li>Study for 25 minutes, then take a 5-minute break.</li>
+                <li>Revise your notes every day.</li>
+                <li>Practice questions after completing each topic.</li>
+                <li>Keep your phone away while studying.</li>
+            </ul>
+
+            <span class="status available">Available Now</span>
+        </div>
+
+
+    </div>
+
+    <footer>
+        AI-Powered Smart Study Assistant | Learn • Practice • Improve
+    </footer>
+
+</main>
+
+</body>
+</html>

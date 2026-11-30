@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Study Planner | StudyAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <h2>🎓 StudyAI</h2>
+    <p class="menu-title">MENU</p>
+
+    <a href="/">⌂ Dashboard</a>
+    <a href="/summarizer">📄 Note Summarizer</a>
+    <a href="/question-generator">❓ Question Generator</a>
+    <a href="/planner" class="active">🗓 Study Planner</a>
+    <a href="/#quiz">📝 AI Quiz</a>
+    <a href="/#progress">📊 Progress</a>
+
+    <div class="sidebar-bottom">
+        <h3>AI Powered Learning</h3>
+        <p>Study smarter, not harder.</p>
+    </div>
+</aside>
+
+<main class="content">
+
+    <header>
+        <div>
+            <h1>Smart Study Planner 🗓️</h1>
+            <p>Create a daily study timetable for your subjects.</p>
+        </div>
+        <div class="profile">Student</div>
+    </header>
+
+    <section class="tool-box">
+        <h2>Create Your Study Plan</h2>
+
+        <p class="description">
+            Enter your subjects, daily study hours and plan duration.
+            StudyAI will prepare a timetable for you.
+        </p>
+
+        <form method="POST">
+
+            <label for="subjects">Enter Your Subjects (one per line)</label>
+
+            <textarea
+                id="subjects"
+                name="subjects"
+                placeholder="Example:&#10;Python Programming&#10;Database Management&#10;Software Engineering"
+                required
+            >{{ subjects_text }}</textarea>
+
+            <label for="hours">Daily Study Hours</label>
+            <input
+                type="number"
+                id="hours"
+                name="hours"
+                min="1"
+                max="12"
+                value="{{ hours }}"
+                required
+            >
+
+            <label for="days">Plan Duration (Days)</label>
+            <input
+                type="number"
+                id="days"
+                name="days"
+                min="1"
+                max="30"
+                value="{{ days }}"
+                required
+            >
+
+            <button type="submit" class="summarize-btn">
+                📅 Generate Study Plan
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        {% if plan %}
+            <div class="result-box">
+                <h2>📚 Your Study Timetable</h2>
+
+                {% for day in plan %}
+                    <div class="plan-day">
+                        <h3>Day {{ day.day }}</h3>
+
+                        {% for session in day.sessions %}
+                            <div class="plan-session">
+                                <strong>{{ session.time }}</strong>
+                                <span>{{ session.subject }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    </section>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+
+    <footer>
+        AI-Powered Smart Study Assistant | Learn • Practice • Improve
+    </footer>
+
+</main>
+</body>
+</html>

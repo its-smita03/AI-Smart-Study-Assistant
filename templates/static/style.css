@@ -1,0 +1,290 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fc;
+    color: #1d2b45;
+}
+
+.sidebar {
+    width: 245px;
+    height: 100vh;
+    background: #142b50;
+    color: white;
+    position: fixed;
+    padding: 30px 20px;
+}
+
+.sidebar h2 {
+    margin-bottom: 40px;
+    font-size: 25px;
+}
+
+.menu-title {
+    color: #9aabc5;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.sidebar a {
+    display: block;
+    color: #d6e0f0;
+    text-decoration: none;
+    padding: 14px 12px;
+    margin: 6px 0;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #315b91;
+    color: white;
+}
+
+.sidebar-bottom {
+    position: absolute;
+    bottom: 30px;
+    line-height: 1.8;
+    color: #c3d2e8;
+}
+
+.content {
+    margin-left: 245px;
+    padding: 35px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+header p,
+.card p {
+    color: #718096;
+    line-height: 1.6;
+}
+
+.profile {
+    background: white;
+    padding: 12px 20px;
+    border-radius: 25px;
+    color: #24548c;
+    font-weight: bold;
+}
+
+.hero {
+    background: linear-gradient(120deg, #214c82, #397cc0);
+    color: white;
+    padding: 40px;
+    border-radius: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 245px;
+}
+
+.tag {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #c9e3ff;
+}
+
+.hero h2 {
+    font-size: 32px;
+    margin: 15px 0;
+    line-height: 1.3;
+}
+
+.hero p {
+    color: #e1edfa;
+    max-width: 490px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.hero-btn {
+    display: inline-block;
+    background: white;
+    color: #24548c;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.hero-icon {
+    font-size: 85px;
+    padding: 20px;
+}
+
+.section-title {
+    margin: 35px 0 20px;
+    font-size: 21px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 13px;
+    border: 1px solid #e6ebf3;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px #142b5015;
+}
+
+.card-icon {
+    font-size: 30px;
+    margin-bottom: 17px;
+}
+
+.card h3 {
+    margin-bottom: 10px;
+    font-size: 17px;
+}
+
+.card p {
+    font-size: 13px;
+    min-height: 60px;
+}
+
+.status {
+    display: inline-block;
+    margin-top: 15px;
+    background: #eaf2ff;
+    color: #285b99;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #8492a8;
+    font-size: 12px;
+}
+
+@media (max-width: 1000px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .content {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-icon {
+        display: none;
+    }
+
+    header h1 {
+        font-size: 20px;
+    }
+}
+
+/* Dashboard Statistics Cards */
+
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+    border: 1px solid #e8edf5;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card h3 {
+    color: #64748b;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.stat-card h1 {
+    color: #2563eb;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.stat-card p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+.study-tips-list {
+    padding-left: 18px;
+    margin: 12px 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.study-tips-list li {
+    margin-bottom: 5px;
+}
+.quote-card {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin: 25px 0;
+}
+
+.quote-card h3 {
+    margin-bottom: 12px;
+}
+
+.quote-card p {
+    font-size: 16px;
+    line-height: 1.6;
+    font-style: italic;
+}

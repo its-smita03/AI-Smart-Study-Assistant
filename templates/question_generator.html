@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Generator | StudyAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <h2>🎓 StudyAI</h2>
+    <p class="menu-title">MENU</p>
+
+    <a href="/">⌂ Dashboard</a>
+    <a href="/summarizer">📄 Note Summarizer</a>
+    <a href="/question-generator" class="active">❓ Question Generator</a>
+    <a href="/#planner">🗓 Study Planner</a>
+    <a href="/#quiz">📝 AI Quiz</a>
+    <a href="/#progress">📊 Progress</a>
+
+    <div class="sidebar-bottom">
+        <h3>AI Powered Learning</h3>
+        <p>Study smarter, not harder.</p>
+    </div>
+</aside>
+
+<main class="content">
+
+    <header>
+        <div>
+            <h1>Important Question Generator ❓</h1>
+            <p>Generate study questions from your notes.</p>
+        </div>
+        <div class="profile">Student</div>
+    </header>
+
+    <section class="tool-box">
+        <h2>Generate Important Questions</h2>
+
+        <p class="description">
+            Paste your study notes or upload a PDF/TXT file.
+            StudyAI will create questions from the content.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label for="notes">Enter Your Study Notes</label>
+
+            <textarea
+                id="notes"
+                name="notes"
+                placeholder="Paste your study notes here..."
+            >{{ original_text }}</textarea>
+
+            <div class="or-text">OR UPLOAD YOUR FILE</div>
+
+            <label for="file">Choose PDF or TXT file</label>
+            <input
+                type="file"
+                id="file"
+                name="file"
+                accept=".pdf,.txt"
+            >
+
+            <button type="submit" class="summarize-btn">
+                ✨ Generate Questions
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        {% if questions %}
+            <div class="result-box">
+                <h2>📚 Generated Questions</h2>
+                <ol class="question-list">
+                    {% for question in questions %}
+                        <li>{{ question }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+        {% endif %}
+    </section>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+
+    <footer>
+        AI-Powered Smart Study Assistant | Learn • Practice • Improve
+    </footer>
+
+</main>
+</body>
+</html>

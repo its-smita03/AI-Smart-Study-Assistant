@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quiz Generator | StudyAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <h2>🎓 StudyAI</h2>
+    <p class="menu-title">MENU</p>
+
+    <a href="/">⌂ Dashboard</a>
+    <a href="/summarizer">📄 Note Summarizer</a>
+    <a href="/question-generator">❓ Question Generator</a>
+    <a href="/planner">🗓 Study Planner</a>
+    <a href="/quiz" class="active">📝 AI Quiz</a>
+    <a href="/progress">📊 Progress</a>
+
+    <div class="sidebar-bottom">
+        <h3>AI Powered Learning</h3>
+        <p>Study smarter, not harder.</p>
+    </div>
+</aside>
+
+<main class="content">
+
+    <header>
+        <div>
+            <h1>AI Quiz Generator 📝</h1>
+            <p>Test your knowledge with practice questions.</p>
+        </div>
+        <div class="profile">Student</div>
+    </header>
+
+    <section class="tool-box">
+        <h2>Create Your Practice Quiz</h2>
+        <p class="description">
+            Paste your notes or upload a PDF/TXT file to create MCQs.
+        </p>
+
+        {% if not questions %}
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="generate">
+
+            <label for="notes">Enter Your Study Notes</label>
+            <textarea
+                id="notes"
+                name="notes"
+                placeholder="Paste your notes here..."
+            >{{ original_text }}</textarea>
+
+            <div class="or-text">OR UPLOAD YOUR FILE</div>
+
+            <label for="file">Choose PDF or TXT file</label>
+            <input type="file" id="file" name="file" accept=".pdf,.txt">
+
+            <button type="submit" class="summarize-btn">
+                ✨ Generate Quiz
+            </button>
+        </form>
+        {% endif %}
+
+        {% if error %}
+            <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        {% if questions %}
+
+            {% if not submitted %}
+            <form method="POST">
+                <input type="hidden" name="action" value="submit">
+
+                <h2 class="quiz-heading">📚 Your Practice Quiz</h2>
+
+                {% for q in questions %}
+                {% set q_index = loop.index0 %}
+
+                <div class="quiz-question">
+                    <h3>Question {{ loop.index }}</h3>
+                    <p>{{ q.question }}</p>
+
+                    {% for option in q.options %}
+                    <label class="quiz-option">
+                        <input
+                            type="radio"
+                            name="q{{ q_index }}"
+                            value="{{ option }}"
+                            required
+                        >
+                        {{ option }}
+                    </label>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="summarize-btn">
+                    Submit Answers
+                </button>
+            </form>
+
+            {% else %}
+            <div class="result-box">
+                <h2>🎉 Quiz Result</h2>
+                <h3>Your Score: {{ score }} / {{ questions|length }}</h3>
+
+                {% for q in questions %}
+                <div class="quiz-question">
+                    <p>
+                        <strong>Question {{ loop.index }}:</strong>
+                        {{ q.question }}
+                    </p>
+                    <p>
+                        <strong>Correct Answer:</strong>
+                        {{ q.answer }}
+                    </p>
+                </div>
+                {% endfor %}
+
+                <a href="/quiz" class="back-link">Try Another Quiz</a>
+            </div>
+            {% endif %}
+
+        {% endif %}
+    </section>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+
+    <footer>
+        AI-Powered Smart Study Assistant | Learn • Practice • Improve
+    </footer>
+
+</main>
+</body>
+</html>

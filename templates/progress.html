@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Progress | Smart Study Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .progress-container {
+            padding: 30px;
+        }
+
+        .progress-header {
+            margin-bottom: 25px;
+        }
+
+        .progress-header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .stat-card p {
+            color: #718096;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            color: #263b65;
+        }
+
+        .history-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+
+        .history-card h2 {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        th {
+            color: #64748b;
+            background: #f7f9fc;
+        }
+
+        .score {
+            font-weight: bold;
+            color: #16845b;
+        }
+
+        .empty-message {
+            color: #718096;
+            padding: 20px 0;
+        }
+
+        @media(max-width: 600px) {
+            .progress-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="progress-container">
+
+    <div class="progress-header">
+        <h1>My Learning Progress 📊</h1>
+        <p>Track your quiz performance and learning journey.</p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Subjects</p>
+            <h2>{{ total_subjects }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Completed Subjects</p>
+            <h2>{{ completed_subjects }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Quizzes Attempted</p>
+            <h2>{{ quizzes_attempted }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Average Score</p>
+            <h2>{{ average_score }}%</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Highest Score</p>
+            <h2>{{ highest_score }}%</h2>
+        </div>
+
+    </div>
+
+    <div class="history-card">
+
+        <h2>Quiz Attempt History</h2>
+
+        {% if quiz_history %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Quiz Name</th>
+                    <th>Total Questions</th>
+                    <th>Correct Answers</th>
+                    <th>Score</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for quiz in quiz_history %}
+                <tr>
+                    <td>{{ quiz.quiz_name }}</td>
+                    <td>{{ quiz.total_questions }}</td>
+                    <td>{{ quiz.correct_answers }}</td>
+                    <td class="score">{{ quiz.score_percentage }}%</td>
+                    <td>{{ quiz.attempted_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <p class="empty-message">
+            No quiz attempts yet. Complete your first quiz to see your progress!
+        </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

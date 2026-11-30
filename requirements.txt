@@ -1,0 +1,6 @@
+Flask
+Werkzeug
+mysql-connector-python
+pypdf
+python-dotenv
+gunicorn
