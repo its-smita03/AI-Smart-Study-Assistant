@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+app_old.py
+templates/.gitignore
+templates/subjects_old.html
