@@ -494,3 +494,30 @@ footer {
         padding: 25px;
     }
 }
+.password-field {
+    position: relative;
+    width: 100%;
+}
+
+.password-field input {
+    padding-right: 50px;
+}
+
+.password-field .toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    padding: 5px;
+    margin: 0;
+    background: transparent;
+    color: #285b99;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.password-field .toggle-password:hover {
+    background: transparent;
+}
