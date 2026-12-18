@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Quiz Review{% endblock %}
+{% block page_title %}Quiz Attempt Review 📝{% endblock %}
+{% block page_subtitle %}{{ quiz.quiz_name }} &bull; Attempted {{ quiz.attempted_at }}{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>{{ quiz.quiz_name }}</h2>
+            <div class="meta-strip" style="margin-top: 8px;">
+                <span class="badge badge-primary">Difficulty: {{ quiz.difficulty or 'Medium' }}</span>
+                {% if quiz.subject_name %}<span class="badge badge-muted">{{ quiz.subject_name }}</span>{% endif %}
+                {% if quiz.time_taken_seconds %}<span class="badge badge-muted">Time: {{ quiz.time_taken_seconds }}s</span>{% endif %}
+            </div>
+        </div>
+        <span class="badge {% if quiz.score_percentage >= 70 %}badge-success{% elif quiz.score_percentage >= 50 %}badge-warning{% else %}badge-danger{% endif %}" style="font-size: 15px; padding: 8px 14px;">
+            {{ quiz.correct_answers }}/{{ quiz.total_questions }} ({{ quiz.score_percentage }}%)
+        </span>
+    </div>
+
+    {% if details %}
+        {% for item in details %}
+            <div class="concept-card {% if item.is_correct %}quiz-review-correct{% else %}quiz-review-wrong{% endif %}">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <strong>Question {{ loop.index }}</strong>
+                    <span class="badge {% if item.is_correct %}badge-success{% else %}badge-danger{% endif %}">
+                        {% if item.is_correct %}✓ Correct{% else %}✕ Incorrect{% endif %}
+                    </span>
+                </div>
+                <p style="margin-bottom: 8px;">{{ item.question }}</p>
+                <p style="font-size: 13.5px;">
+                    <strong>Your Answer:</strong> {{ item.selected or '—' }} &nbsp;|&nbsp;
+                    <strong>Correct Answer:</strong> {{ item.answer }}
+                </p>
+                {% if item.explanation %}
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">💡 {{ item.explanation }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="color: var(--text-muted); font-size: 14px;">
+            Detailed question-by-question breakdown was not recorded for this earlier quiz attempt.
+        </p>
+    {% endif %}
+
+    <div class="btn-group" style="margin-top: 16px;">
+        <a href="{{ url_for('progress') }}" class="btn btn-secondary">← Back to Progress</a>
+        <a href="{{ url_for('quiz') }}" class="btn btn-primary">New AI Quiz</a>
+    </div>
+</div>
+{% endblock %}

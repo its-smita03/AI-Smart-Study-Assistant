@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Student Profile{% endblock %}
+{% block page_title %}Student Profile &amp; Security 👤{% endblock %}
+{% block page_subtitle %}Manage your academic details, daily study target, and account password{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Subjects Tracked</span>
+        <span class="stat-value">{{ stats.subjects }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Quizzes Completed</span>
+        <span class="stat-value">{{ stats.quizzes }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Saved AI Materials</span>
+        <span class="stat-value">{{ stats.materials }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Member Since</span>
+        <span class="stat-value" style="font-size: 18px;">{{ student.created_at.strftime('%b %Y') if student.created_at else 'Active' }}</span>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Academic Profile Details</h2>
+        </div>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="update_profile">
+
+            <div class="form-group">
+                <label class="field-label" for="student_name">Full Name</label>
+                <input type="text" id="student_name" name="student_name" value="{{ student.student_name or '' }}" maxlength="100" required>
+            </div>
+            <div class="form-group">
+                <label class="field-label" for="email">Email Address</label>
+                <input type="email" id="email" name="email" value="{{ student.email or '' }}" maxlength="100" required>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label class="field-label" for="course">Course / Major</label>
+                    <input type="text" id="course" name="course" value="{{ student.course or '' }}" placeholder="e.g. B.Tech Computer Science" maxlength="120">
+                </div>
+                <div>
+                    <label class="field-label" for="semester">Semester / Year</label>
+                    <input type="text" id="semester" name="semester" value="{{ student.semester or '' }}" placeholder="e.g. Semester 6" maxlength="50">
+                </div>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label class="field-label" for="institution">University / School</label>
+                    <input type="text" id="institution" name="institution" value="{{ student.institution or '' }}" placeholder="Optional" maxlength="150">
+                </div>
+                <div>
+                    <label class="field-label" for="daily_goal_hours">Daily Study Goal (Hours)</label>
+                    <input type="number" id="daily_goal_hours" name="daily_goal_hours" step="0.5" min="0.5" max="14" value="{{ student.daily_goal_hours or 3.0 }}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="field-label" for="bio">Study Focus / Exam Goals</label>
+                <textarea id="bio" name="bio" style="min-height: 90px;" maxlength="500" placeholder="Your target exams, strengths, or learning goals...">{{ student.bio or '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Change Password</h2>
+            <span class="badge badge-success">Encrypted PBKDF2</span>
+        </div>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="change_password">
+
+            <div class="form-group">
+                <label class="field-label" for="current_password">Current Password</label>
+                <div class="password-field">
+                    <input type="password" id="current_password" name="current_password" required>
+                    <button type="button" class="toggle-password" onclick="togglePasswordField('current_password', this)">👁</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="field-label" for="new_password">New Password (min 8 chars)</label>
+                <div class="password-field">
+                    <input type="password" id="new_password" name="new_password" minlength="8" required>
+                    <button type="button" class="toggle-password" onclick="togglePasswordField('new_password', this)">👁</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="field-label" for="confirm_password">Confirm New Password</label>
+                <div class="password-field">
+                    <input type="password" id="confirm_password" name="confirm_password" minlength="8" required>
+                    <button type="button" class="toggle-password" onclick="togglePasswordField('confirm_password', this)">👁</button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-secondary">Update Password</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

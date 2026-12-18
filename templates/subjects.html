@@ -1,139 +1,206 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Subjects | Smart Study Assistant</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f7fc; color: #1d2b45; }
-        .navbar { background: #172554; color: white; padding: 20px 7%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
-        .navbar h2 { font-size: 22px; }
-        .navbar a { color: white; text-decoration: none; margin-left: 20px; font-size: 14px; }
-        .navbar a:hover { color: #93c5fd; }
-        .container { max-width: 1050px; margin: 45px auto; padding: 0 20px; }
-        .heading { margin-bottom: 28px; }
-        .heading h1 { font-size: 30px; margin-bottom: 8px; }
-        .heading p { color: #64748b; }
-        .add-box { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); margin-bottom: 30px; }
-        .add-box h2 { font-size: 20px; margin-bottom: 18px; }
-        .add-form { display: flex; gap: 12px; flex-wrap: wrap; }
-        .add-form input { flex: 1; min-width: 220px; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; outline: none; }
-        .add-form input:focus { border-color: #2563eb; }
-        button { border: none; cursor: pointer; border-radius: 8px; font-size: 14px; font-weight: 600; padding: 13px 20px; }
-        .add-btn, .save-btn { background: #2563eb; color: white; }
-        .add-btn:hover, .save-btn:hover { background: #1d4ed8; }
-        .error { background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 8px; margin-bottom: 15px; }
-        .subject-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 10px; }
-        .subject-heading h2 { font-size: 22px; }
-        .subject-count { color: #64748b; font-size: 14px; }
-        .subject-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-        .subject-card { background: white; border-radius: 14px; padding: 22px; box-shadow: 0 5px 18px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
-        .subject-card h3 { font-size: 18px; margin-bottom: 14px; overflow-wrap: anywhere; }
-        .status { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 18px; }
-        .pending { background: #fef3c7; color: #92400e; }
-        .completed { background: #dcfce7; color: #166534; }
-        .marks-section { border-top: 1px solid #e2e8f0; margin-top: 5px; padding-top: 16px; }
-        .marks-section h4 { margin-bottom: 12px; font-size: 15px; }
-        .marks-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .marks-form label { display: block; font-size: 12px; color: #64748b; margin-bottom: 6px; }
-        .marks-form input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; }
-        .marks-form input:focus { outline: none; border-color: #2563eb; }
-        .save-btn { grid-column: 1 / -1; width: 100%; margin-top: 3px; }
-        .marks-result { margin-top: 12px; padding: 11px; border-radius: 8px; background: #eff6ff; color: #1e40af; font-size: 14px; line-height: 1.7; }
-        .marks-pending { background: #fff7ed; color: #9a3412; }
-        .actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 17px; }
-        .complete-btn { background: #2563eb; color: white; }
-        .delete-btn { background: #fee2e2; color: #b91c1c; }
-        .empty { background: white; text-align: center; padding: 45px 20px; border-radius: 14px; color: #64748b; grid-column: 1 / -1; }
-        .empty h3 { color: #1d2b45; margin-bottom: 8px; }
-        .back-link { display: inline-block; margin-top: 30px; color: #2563eb; text-decoration: none; font-weight: 600; }
-        @media(max-width: 600px) { .navbar { padding: 18px 5%; } .navbar a { margin-left: 0; margin-right: 12px; } .container { margin-top: 30px; } .heading h1 { font-size: 25px; } .add-btn { width: 100%; } }
-    </style>
-</head>
-<body>
-    <nav class="navbar">
-        <h2>📘 Smart Study Assistant</h2>
-        <div><a href="/">Dashboard</a><a href="/progress">Progress</a><a href="/logout">Logout</a></div>
-    </nav>
+{% extends "base.html" %}
+{% block title %}Subjects &amp; Marks{% endblock %}
+{% block page_title %}Subjects &amp; Academic Performance 📚{% endblock %}
+{% block page_subtitle %}Track syllabus completion, External (/80) &amp; Internal (/20) marks, grades, and GPA{% endblock %}
 
-    <main class="container">
-        <div class="heading">
-            <h1>📚 My Subjects</h1>
-            <p>Manage your subjects, track completion and save your exam marks.</p>
+{% block content %}
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Subjects Enrolled</span>
+        <span class="stat-value">{{ summary.total_subjects }}</span>
+        <span class="stat-sub">{{ summary.completed_subjects }} completed &bull; {{ summary.pending_subjects }} pending</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Overall Marks Avg</span>
+        <span class="stat-value">{{ summary.overall_marks_avg }}%</span>
+        <span class="stat-sub">Across {{ summary.graded_count }} graded subject(s)</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Weighted GPA</span>
+        <span class="stat-value">{{ summary.gpa }}/10</span>
+        <span class="stat-sub">Credit-weighted scale</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Top Subject</span>
+        <span class="stat-value" style="font-size: 20px;">
+            {{ summary.highest_subject.subject_name[:18] if summary.highest_subject else '—' }}
+        </span>
+        <span class="stat-sub">
+            {% if summary.highest_subject %}{{ summary.highest_subject.total_marks }}/100 (Grade {{ summary.highest_subject.grade }}){% else %}Add marks to see insights{% endif %}
+        </span>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>➕ Add New Subject</h2>
+    </div>
+    {% if error %}<div class="alert alert-error" style="margin-bottom: 14px;">{{ error }}</div>{% endif %}
+
+    <form method="POST" action="{{ url_for('subjects') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+            <div style="grid-column: span 2;">
+                <label class="field-label" for="subject_name">Subject Name</label>
+                <input type="text" id="subject_name" name="subject_name" placeholder="e.g. Database Management Systems" maxlength="150" required>
+            </div>
+            <div>
+                <label class="field-label" for="subject_code">Code (Optional)</label>
+                <input type="text" id="subject_code" name="subject_code" placeholder="e.g. CS302" maxlength="30">
+            </div>
+            <div>
+                <label class="field-label" for="priority">Study Priority</label>
+                <select id="priority" name="priority">
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+            <div>
+                <label class="field-label" for="credits">Credits</label>
+                <input type="number" id="credits" name="credits" min="1" max="10" value="4">
+            </div>
+            <div>
+                <label class="field-label" for="target_marks">Target %</label>
+                <input type="number" id="target_marks" name="target_marks" min="40" max="100" value="75">
+            </div>
+            <div>
+                <label class="field-label" for="exam_date">Exam Date (Optional)</label>
+                <input type="date" id="exam_date" name="exam_date">
+            </div>
         </div>
+        <button type="submit" class="btn btn-primary">+ Add Subject</button>
+    </form>
+</section>
 
-        <section class="add-box">
-            <h2>➕ Add New Subject</h2>
-            {% if error %}<div class="error">{{ error }}</div>{% endif %}
-            <form method="POST" action="/subjects" class="add-form">
-                <input type="text" name="subject_name" placeholder="Enter subject name..." maxlength="150" required>
-                <button type="submit" class="add-btn">+ Add Subject</button>
-            </form>
-        </section>
+<div class="section-header">
+    <h2>Your Subjects ({{ subjects|length }})</h2>
+    <div style="min-width: 240px;">
+        <input type="text" id="subjectSearch" placeholder="🔍 Filter subjects by name or code..." oninput="filterSubjects(this.value)">
+    </div>
+</div>
 
-        <div class="subject-heading">
-            <h2>Your Subject List</h2>
-            <span class="subject-count">Total: {{ subjects|length }} subjects</span>
-        </div>
-
-        <div class="subject-list">
-            {% if subjects %}
-                {% for subject in subjects %}
-                    <div class="subject-card">
-                        <h3>📖 {{ subject.subject_name }}</h3>
-                        {% if subject.status == 'Completed' %}
-                            <span class="status completed">✓ Completed</span>
-                        {% else %}
-                            <span class="status pending">⏳ Pending</span>
-                        {% endif %}
-
-                        <section class="marks-section">
-                            <h4>📝 Subject Marks</h4>
-                            <form method="POST" action="{{ url_for('save_subject_marks', subject_id=subject.subject_id) }}" class="marks-form">
-                                <div>
-                                    <label for="external-{{ subject.subject_id }}">External (out of 80)</label>
-                                    <input id="external-{{ subject.subject_id }}" type="number" name="external_marks" min="0" max="80" step="1" value="{{ subject.external_marks if subject.external_marks is not none else '' }}" placeholder="0–80" required>
-                                </div>
-                                <div>
-                                    <label for="internal-{{ subject.subject_id }}">Internal (out of 20)</label>
-                                    <input id="internal-{{ subject.subject_id }}" type="number" name="internal_marks" min="0" max="20" step="1" value="{{ subject.internal_marks if subject.internal_marks is not none else '' }}" placeholder="0–20" required>
-                                </div>
-                                <button type="submit" class="save-btn">Save Marks</button>
-                            </form>
-
-                            {% if subject.external_marks is not none and subject.internal_marks is not none %}
-                                {% set total_marks = subject.external_marks + subject.internal_marks %}
-                                <div class="marks-result">
-                                    <strong>✓ Marks Added</strong><br>
-                                    External: {{ subject.external_marks }}/80<br>
-                                    Internal: {{ subject.internal_marks }}/20<br>
-                                    <strong>Total: {{ total_marks }}/100 ({{ total_marks }}%)</strong>
-                                </div>
-                            {% else %}
-                                <div class="marks-result marks-pending">⏳ Marks Pending — Enter both exam marks.</div>
-                            {% endif %}
-                        </section>
-
-                        <div class="actions">
-                            <form method="POST" action="{{ url_for('toggle_subject', subject_id=subject.subject_id) }}">
-                                {% if subject.status == 'Completed' %}
-                                    <button class="complete-btn" type="submit">Mark Pending</button>
-                                {% else %}
-                                    <button class="complete-btn" type="submit">Mark Completed</button>
-                                {% endif %}
-                            </form>
-                            <form method="POST" action="{{ url_for('delete_subject', subject_id=subject.subject_id) }}" onsubmit="return confirm('Are you sure you want to delete this subject?');">
-                                <button class="delete-btn" type="submit">Delete</button>
-                            </form>
+<div class="subjects-grid" id="subjectsGrid">
+    {% if subjects %}
+        {% for subject in subjects %}
+            <article class="subject-card" data-subject-text="{{ (subject.subject_name ~ ' ' ~ (subject.subject_code or ''))|lower }}">
+                <div style="display: flex; justify-content: space-between; align-items: start; gap: 10px;">
+                    <div>
+                        <h3 style="font-size: 17px;">📖 {{ subject.subject_name }}</h3>
+                        <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
+                            {% if subject.subject_code %}{{ subject.subject_code }} &bull; {% endif %}
+                            {{ subject.credits or 4 }} Credits &bull; Target {{ subject.target_marks or 75 }}%
+                            {% if subject.exam_date %} &bull; Exam {{ subject.exam_date }}{% endif %}
                         </div>
                     </div>
-                {% endfor %}
-            {% else %}
-                <div class="empty"><h3>No Subjects Added Yet!</h3><p>Add your first subject using the form above.</p></div>
-            {% endif %}
+                    {% if subject.status == 'Completed' %}
+                        <span class="badge badge-success">✓ Completed</span>
+                    {% else %}
+                        <span class="badge badge-warning">⏳ Pending</span>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <span class="badge {% if subject.priority == 'High' %}badge-danger{% elif subject.priority == 'Low' %}badge-muted{% else %}badge-primary{% endif %}">
+                        {{ subject.priority or 'Medium' }} Priority
+                    </span>
+                    {% if subject.total_marks is not none %}
+                        <span class="badge {% if subject.performance_band == 'Strong' %}badge-success{% elif subject.performance_band == 'Needs Focus' %}badge-danger{% else %}badge-primary{% endif %}">
+                            Grade {{ subject.grade }} &bull; {{ subject.performance_band }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+                    <form method="POST" action="{{ url_for('save_subject_marks', subject_id=subject.subject_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="form-row" style="margin-bottom: 10px;">
+                            <div>
+                                <label class="field-label" for="ext-{{ subject.subject_id }}">External (/80)</label>
+                                <input id="ext-{{ subject.subject_id }}" type="number" name="external_marks" min="0" max="80" step="1"
+                                       value="{{ subject.external_marks if subject.external_marks is not none else '' }}" placeholder="0-80" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="int-{{ subject.subject_id }}">Internal (/20)</label>
+                                <input id="int-{{ subject.subject_id }}" type="number" name="internal_marks" min="0" max="20" step="1"
+                                       value="{{ subject.internal_marks if subject.internal_marks is not none else '' }}" placeholder="0-20" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Save Marks</button>
+                    </form>
+
+                    {% if subject.total_marks is not none %}
+                        <div style="margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--primary-soft); font-size: 13px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                <strong>Total: {{ subject.total_marks }}/100 ({{ subject.total_marks }}%)</strong>
+                                <span>
+                                    {% if subject.target_gap >= 0 %}
+                                        +{{ subject.target_gap }}% vs target
+                                    {% else %}
+                                        {{ subject.target_gap }}% vs target
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill" style="width: {{ subject.total_marks }}%;"></div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div style="margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: var(--warning-soft); color: #92400e; font-size: 12.5px;">
+                            ⏳ Enter External &amp; Internal marks to calculate grade &amp; GPA.
+                        </div>
+                    {% endif %}
+                </div>
+
+                <details style="font-size: 13px;">
+                    <summary style="cursor: pointer; color: var(--text-muted); font-weight: 600;">Edit Priority / Exam Date</summary>
+                    <form method="POST" action="{{ url_for('update_subject_details', subject_id=subject.subject_id) }}" style="margin-top: 10px;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="form-row" style="margin-bottom: 8px;">
+                            <div>
+                                <label class="field-label">Priority</label>
+                                <select name="priority">
+                                    <option value="High" {% if subject.priority == 'High' %}selected{% endif %}>High</option>
+                                    <option value="Medium" {% if (subject.priority or 'Medium') == 'Medium' %}selected{% endif %}>Medium</option>
+                                    <option value="Low" {% if subject.priority == 'Low' %}selected{% endif %}>Low</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label">Target %</label>
+                                <input type="number" name="target_marks" min="40" max="100" value="{{ subject.target_marks or 75 }}">
+                            </div>
+                            <div>
+                                <label class="field-label">Credits</label>
+                                <input type="number" name="credits" min="1" max="10" value="{{ subject.credits or 4 }}">
+                            </div>
+                            <div>
+                                <label class="field-label">Exam Date</label>
+                                <input type="date" name="exam_date" value="{{ subject.exam_date or '' }}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-sm">Update Details</button>
+                    </form>
+                </details>
+
+                <div class="btn-group" style="margin-top: auto;">
+                    <form method="POST" action="{{ url_for('toggle_subject', subject_id=subject.subject_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            {% if subject.status == 'Completed' %}Mark Pending{% else %}Mark Completed{% endif %}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('delete_subject', subject_id=subject.subject_id) }}" onsubmit="return confirm('Delete this subject?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    {% else %}
+        <div class="panel" style="grid-column: 1 / -1; text-align: center;">
+            <h3>No Subjects Added Yet</h3>
+            <p style="color: var(--text-muted); margin-top: 6px;">Add your subjects above to start tracking marks, grades, and personalized study timetables.</p>
         </div>
-        <a href="/" class="back-link">← Back to Dashboard</a>
-    </main>
-</body>
-</html>
+    {% endif %}
+</div>
+{% endblock %}

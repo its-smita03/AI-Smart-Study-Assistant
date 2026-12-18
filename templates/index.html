@@ -1,165 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Welcome back, {{ student_name }} 👋{% endblock %}
+{% block page_subtitle %}Here is your academic overview and AI study workspace{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Study Assistant</title>    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-
-<h2>Welcome, {{ student_name }}!</h2>
-<p>Your Personal Smart Study Dashboard</p>
-
-<aside class="sidebar">
-    <h2>🎓 StudyAI</h2>
-
-    <p class="menu-title">MENU</p>
-
-    <a href="/" class="active">⌂ Dashboard</a>
-    <a href="/subjects">📚 My Subjects</a>
-    <a href="/summarizer">📄 Note Summarizer</a>
-    <a href="/question-generator">❓ Question Generator</a>
-    <a href="/planner">🗓 Study Planner</a>
-    <a href="/quiz">📝 AI Quiz</a>
-    <a href="/progress">📊 Study Progress</a>
-    <a href="/logout">🚪 Logout</a>
-
-    <div class="sidebar-bottom">
-        <h3>AI Powered Learning</h3>
-        <p>Study smarter, not harder.</p>
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="hero-tag">AI Smart Study Platform</span>
+        <h2>Turn Notes &amp; PDFs into Mastery</h2>
+        <p>
+            Summarize textbooks, dissect complex paragraphs, generate 2/5/10-mark exam questions,
+            practice adaptive MCQs, and stay on track with your personalized study timetable.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('summarizer') }}" class="hero-btn">📄 Summarize Notes</a>
+            <a href="{{ url_for('analyzer') }}" class="hero-btn hero-btn-ghost">🔬 Analyze Paragraph</a>
+            <a href="{{ url_for('quiz') }}" class="hero-btn hero-btn-ghost">📝 Take AI Quiz</a>
+        </div>
     </div>
-</aside>
-
-<main class="content">
-
-    <header>
-        <div>
-            <h1>Welcome to StudyAI 👋</h1>
-            <p>Your personal AI-powered learning assistant</p>
-        </div>
-        <div class="profile">{{ student_name }}</div>
-    </header>
-
-    <section class="hero">
-        <div>
-            <span class="tag">YOUR SMART STUDY PARTNER</span>
-            <h2>Make Your Learning<br>Smarter & Easier</h2>
-            <p>
-                Summarize notes, prepare important questions
-                and improve your study routine with StudyAI.
-            </p>
-
-            <a href="/summarizer" class="hero-btn">
-                Try Note Summarizer →
-            </a>
-        </div>
-
-        <div class="hero-icon">📚</div>
-    </section>
-
-
-    <section class="stats-container">
-
-        <div class="stat-card">
-            <h3>Total Subjects</h3>
-            <h1>{{ total_subjects }}</h1>
-            <p>Your added subjects</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>Completed Subjects</h3>
-            <h1>{{ completed_subjects }}</h1>
-            <p>Subjects completed</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>Quizzes Attempted</h3>
-            <h1>{{ quizzes_attempted }}</h1>
-            <p>Total quizzes taken</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>Average Quiz Score</h3>
-            <h1>{{ average_score }}%</h1>
-            <p>Your average performance</p>
-        </div>
-
-    </section>
-
-    <h2 class="section-title">Your Study Workspace</h2>
-<section class="quote-card">
-    <h3>🌟 Daily Motivation</h3>
-    <p>"{{ daily_quote }}"</p>
+    <div class="hero-visual" aria-hidden="true">🎓</div>
 </section>
-    <div class="cards">
 
-        <a href="/subjects" class="card">
-            <div class="card-icon">📚</div>
-            <h3>My Subjects</h3>
-            <p>Add subjects and track your syllabus completion.</p>
-            <span class="status available">Available Now</span>
-        </a>
-
-        <a href="/summarizer" class="card">
-            <div class="card-icon">📄</div>
-            <h3>Note Summarizer</h3>
-            <p>Convert lengthy notes into simple and short summaries.</p>
-            <span class="status available">Available Now</span>
-        </a>
-
-        <a href="/question-generator" class="card">
-            <div class="card-icon">❓</div>
-            <h3>Question Generator</h3>
-            <p>Generate important questions from your study materials.</p>
-            <span class="status available">Available Now</span>
-        </a>
-
-        <a href="/planner" class="card">
-            <div class="card-icon">🗓️</div>
-            <h3>Smart Study Planner</h3>
-            <p>Organize your subjects and create a study timetable.</p>
-            <span class="status available">Available Now</span>
-        </a>
-
-        <a href="/quiz" class="card">
-            <div class="card-icon">📝</div>
-            <h3>AI Quiz Generator</h3>
-            <p>Practice MCQs and test your knowledge.</p>
-            <span class="status available">Available Now</span>
-        </a>
-
-        <a href="/progress" class="card">
-            <div class="card-icon">📊</div>
-            <h3>Progress Tracking</h3>
-            <p>Monitor your completed subjects and quiz performance.</p>
-            <span class="status available">Available Now</span>
-        </a>
-
-        
-        <div class="card">
-            <div class="card-icon">💡</div>
-            <h3>Study Tips</h3>
-            <p>Improve your daily learning with these useful study habits.</p>
-
-            <ul class="study-tips-list">
-                <li>Study for 25 minutes, then take a 5-minute break.</li>
-                <li>Revise your notes every day.</li>
-                <li>Practice questions after completing each topic.</li>
-                <li>Keep your phone away while studying.</li>
-            </ul>
-
-            <span class="status available">Available Now</span>
-        </div>
-
-
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Total Subjects</span>
+        <span class="stat-value">{{ total_subjects }}</span>
+        <span class="stat-sub">{{ completed_subjects }} completed ({{ completion_rate }}%)</span>
     </div>
+    <div class="stat-card">
+        <span class="stat-label">Academic Marks Avg</span>
+        <span class="stat-value">{{ overall_marks_avg }}%</span>
+        <span class="stat-sub">Estimated GPA: {{ gpa }}/10</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Quizzes Attempted</span>
+        <span class="stat-value">{{ quizzes_attempted }}</span>
+        <span class="stat-sub">Avg {{ average_score }}% &bull; Best {{ highest_score }}%</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Planner Progress</span>
+        <span class="stat-value">{{ planner_stats.completed_sessions or 0 }}/{{ planner_stats.total_sessions or 0 }}</span>
+        <span class="stat-sub">{{ saved_materials }} saved AI study notes</span>
+    </div>
+</section>
 
-    <footer>
-        AI-Powered Smart Study Assistant | Learn • Practice • Improve
-    </footer>
+<div class="quote-banner">
+    <div>
+        <strong>🌟 Daily Motivation</strong>
+        <p>“{{ daily_quote }}”</p>
+    </div>
+    <a href="{{ url_for('progress') }}" class="btn btn-secondary btn-sm">View Full Analytics →</a>
+</div>
 
-</main>
+{% if recommendations %}
+<div class="flash-stack">
+    {% for rec in recommendations %}
+        <div class="alert alert-{{ rec.type }}">
+            <div>
+                <strong>{{ rec.title }}:</strong> {{ rec.detail }}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
 
-</body>
-</html>
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>🗓️ Upcoming Study Sessions</h2>
+            <a href="{{ url_for('planner') }}" class="btn btn-secondary btn-sm">Open Planner</a>
+        </div>
+        {% if upcoming_sessions %}
+            {% for sess in upcoming_sessions %}
+                <div class="session-row {% if sess.is_completed %}is-done{% endif %}" data-session-row="{{ sess.session_id }}">
+                    <div>
+                        <strong class="session-subject">{{ sess.subject_name }}</strong>
+                        <div style="font-size: 12.5px; color: var(--text-muted);">
+                            Day {{ sess.day_number }} &bull; {{ sess.time_slot }} &bull; {{ sess.focus_topic }}
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn btn-sm {% if sess.is_completed %}btn-success{% else %}btn-secondary{% endif %}"
+                        onclick="togglePlannerSession({{ sess.session_id }}, this)"
+                    >
+                        {% if sess.is_completed %}✓ Done{% else %}Mark Done{% endif %}
+                    </button>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: var(--text-muted); font-size: 14px;">
+                No active timetable yet. Generate a personalized schedule in the <a href="{{ url_for('planner') }}">Smart Study Planner</a>.
+            </p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>📝 Recent Quiz Attempts</h2>
+            <a href="{{ url_for('quiz') }}" class="btn btn-secondary btn-sm">New Quiz</a>
+        </div>
+        {% if recent_quizzes %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Quiz</th>
+                            <th>Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in recent_quizzes %}
+                        <tr>
+                            <td>{{ q.quiz_name }}</td>
+                            <td>
+                                <span class="badge {% if q.score_percentage >= 70 %}badge-success{% elif q.score_percentage >= 50 %}badge-warning{% else %}badge-danger{% endif %}">
+                                    {{ q.correct_answers }}/{{ q.total_questions }} ({{ q.score_percentage }}%)
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('quiz_review', quiz_id=q.quiz_id) }}" class="btn btn-secondary btn-sm">Review</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--text-muted); font-size: 14px;">
+                No quizzes attempted yet. Create an automatic MCQ quiz from any paragraph or PDF!
+            </p>
+        {% endif %}
+    </section>
+</div>
+
+<div class="section-header">
+    <h2>AI Study Workspace</h2>
+</div>
+
+<div class="grid-3">
+    <a href="{{ url_for('summarizer') }}" class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3>AI PDF &amp; Notes Summarizer</h3>
+        <p>Extract concise, bulleted, or detailed study summaries with reading-time savings.</p>
+        <div style="margin-top: 12px;"><span class="badge badge-success">PDF &amp; Text Ready</span></div>
+    </a>
+
+    <a href="{{ url_for('analyzer') }}" class="feature-card">
+        <div class="feature-icon">🔬</div>
+        <h3>Paragraph Analyzer</h3>
+        <p>Inspect topics, core concepts with explanations, ranked keywords, and readability metrics.</p>
+        <div style="margin-top: 12px;"><span class="badge badge-primary">Deep NLP</span></div>
+    </a>
+
+    <a href="{{ url_for('question_generator') }}" class="feature-card">
+        <div class="feature-icon">❓</div>
+        <h3>2 / 5 / 10-Mark Questions</h3>
+        <p>Generate structured exam questions categorized by marks with answer outlines.</p>
+        <div style="margin-top: 12px;"><span class="badge badge-primary">Exam Prep</span></div>
+    </a>
+
+    <a href="{{ url_for('quiz') }}" class="feature-card">
+        <div class="feature-icon">📝</div>
+        <h3>Automatic MCQ Generator</h3>
+        <p>Practice difficulty-adjusted MCQs from your notes with instant answer explanations.</p>
+        <div style="margin-top: 12px;"><span class="badge badge-success">Auto-Graded</span></div>
+    </a>
+
+    <a href="{{ url_for('planner') }}" class="feature-card">
+        <div class="feature-icon">🗓️</div>
+        <h3>Smart Study Planner</h3>
+        <p>Build priority-weighted daily timetables synced with your weak subjects and exam dates.</p>
+        <div style="margin-top: 12px;"><span class="badge badge-primary">Personalized</span></div>
+    </a>
+
+    <a href="{{ url_for('subjects') }}" class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h3>Subjects &amp; Exam Marks</h3>
+        <p>Manage External (/80) &amp; Internal (/20) marks, letter grades, credits, and completion.</p>
+        <div style="margin-top: 12px;"><span class="badge badge-success">GPA Tracker</span></div>
+    </a>
+</div>
+{% endblock %}

@@ -1,119 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Smart Study Planner{% endblock %}
+{% block page_title %}Smart Study Timetable &amp; Planner 🗓️{% endblock %}
+{% block page_subtitle %}Personalized schedules weighted by subject priority, exam dates, and marks{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Study Planner | StudyAI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-
-<aside class="sidebar">
-    <h2>🎓 StudyAI</h2>
-    <p class="menu-title">MENU</p>
-
-    <a href="/">⌂ Dashboard</a>
-    <a href="/summarizer">📄 Note Summarizer</a>
-    <a href="/question-generator">❓ Question Generator</a>
-    <a href="/planner" class="active">🗓 Study Planner</a>
-    <a href="/#quiz">📝 AI Quiz</a>
-    <a href="/#progress">📊 Progress</a>
-
-    <div class="sidebar-bottom">
-        <h3>AI Powered Learning</h3>
-        <p>Study smarter, not harder.</p>
-    </div>
-</aside>
-
-<main class="content">
-
-    <header>
-        <div>
-            <h1>Smart Study Planner 🗓️</h1>
-            <p>Create a daily study timetable for your subjects.</p>
+{% block content %}
+<div class="grid-2" style="grid-template-columns: 0.95fr 1.35fr; align-items: start;">
+    <section class="panel no-print">
+        <div class="panel-header">
+            <h2>Build Personalized Timetable</h2>
+            <span class="badge badge-primary">Auto-Saved to DB</span>
         </div>
-        <div class="profile">Student</div>
-    </header>
-
-    <section class="tool-box">
-        <h2>Create Your Study Plan</h2>
-
-        <p class="description">
-            Enter your subjects, daily study hours and plan duration.
-            StudyAI will prepare a timetable for you.
-        </p>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label for="subjects">Enter Your Subjects (one per line)</label>
+            <div class="form-group">
+                <label class="field-label" for="plan_title">Timetable Name</label>
+                <input type="text" id="plan_title" name="plan_title" value="{{ plan_title }}" maxlength="150" required>
+            </div>
 
-            <textarea
-                id="subjects"
-                name="subjects"
-                placeholder="Example:&#10;Python Programming&#10;Database Management&#10;Software Engineering"
-                required
-            >{{ subjects_text }}</textarea>
+            {% if db_subjects %}
+            <div class="form-group">
+                <label class="field-label">Select From Your Saved Subjects (uses your priority &amp; marks)</label>
+                <div style="display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-subtle);">
+                    {% for s in db_subjects %}
+                        <label style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; cursor: pointer;">
+                            <span style="display: inline-flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" name="subject_ids" value="{{ s.subject_id }}" checked style="width: auto;">
+                                <strong>{{ s.subject_name }}</strong>
+                            </span>
+                            <span class="badge {% if s.priority == 'High' %}badge-danger{% elif s.priority == 'Low' %}badge-muted{% else %}badge-warning{% endif %}">
+                                {{ s.priority or 'Medium' }}
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
 
-            <label for="hours">Daily Study Hours</label>
-            <input
-                type="number"
-                id="hours"
-                name="hours"
-                min="1"
-                max="12"
-                value="{{ hours }}"
-                required
-            >
+            <div class="form-group">
+                <label class="field-label" for="subjects">Additional / Custom Subjects (one per line)</label>
+                <textarea id="subjects" name="subjects" style="min-height: 100px;" placeholder="e.g.&#10;Operating Systems&#10;Linear Algebra">{{ subjects_text }}</textarea>
+            </div>
 
-            <label for="days">Plan Duration (Days)</label>
-            <input
-                type="number"
-                id="days"
-                name="days"
-                min="1"
-                max="30"
-                value="{{ days }}"
-                required
-            >
+            <div class="form-row">
+                <div>
+                    <label class="field-label" for="hours">Hours / Day</label>
+                    <input type="number" id="hours" name="hours" min="1" max="12" value="{{ hours }}" required>
+                </div>
+                <div>
+                    <label class="field-label" for="days">Days (1–30)</label>
+                    <input type="number" id="days" name="days" min="1" max="30" value="{{ days }}" required>
+                </div>
+                <div>
+                    <label class="field-label" for="start_hour">Daily Start (Hour)</label>
+                    <select id="start_hour" name="start_hour">
+                        {% for h in range(6, 21) %}
+                            <option value="{{ h }}" {% if start_hour == h %}selected{% endif %}>
+                                {{ (h - 12) ~ ':00 PM' if h > 12 else ('12:00 PM' if h == 12 else h ~ ':00 AM') }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-            <button type="submit" class="summarize-btn">
-                📅 Generate Study Plan
-            </button>
+            <div class="form-group">
+                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer;">
+                    <input type="checkbox" name="include_revision" {% if include_revision %}checked{% endif %} style="width: auto;">
+                    Include active recall &amp; revision slots automatically
+                </label>
+            </div>
 
+            <button type="submit" class="btn btn-primary" style="width: 100%;">📅 Generate &amp; Save Timetable</button>
         </form>
 
         {% if error %}
-            <div class="error-box">{{ error }}</div>
+            <div class="alert alert-error" style="margin-top: 16px;">{{ error }}</div>
         {% endif %}
 
-        {% if plan %}
-            <div class="result-box">
-                <h2>📚 Your Study Timetable</h2>
-
-                {% for day in plan %}
-                    <div class="plan-day">
-                        <h3>Day {{ day.day }}</h3>
-
-                        {% for session in day.sessions %}
-                            <div class="plan-session">
-                                <strong>{{ session.time }}</strong>
-                                <span>{{ session.subject }}</span>
+        {% if saved_plans %}
+            <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border);">
+                <h3 style="font-size: 15px; margin-bottom: 10px;">Your Saved Timetables</h3>
+                {% for p in saved_plans %}
+                    <div class="session-row" style="margin-bottom: 8px;">
+                        <div>
+                            <a href="{{ url_for('planner', plan_id=p.plan_id) }}" style="font-weight: 700;">{{ p.plan_title }}</a>
+                            <div style="font-size: 12px; color: var(--text-muted);">
+                                {{ p.completed_sessions }}/{{ p.total_sessions }} sessions &bull; {{ p.total_days }}d &times; {{ p.hours_per_day }}h
                             </div>
-                        {% endfor %}
+                        </div>
+                        <form method="POST" action="{{ url_for('delete_planner', plan_id=p.plan_id) }}" onsubmit="return confirm('Delete this study timetable?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm">✕</button>
+                        </form>
                     </div>
                 {% endfor %}
             </div>
         {% endif %}
-
     </section>
 
-    <a href="/" class="back-link">← Back to Dashboard</a>
+    <section class="panel">
+        {% if active_plan %}
+            <div class="panel-header">
+                <div>
+                    <h2>{{ active_plan.plan_title }}</h2>
+                    <p style="font-size: 13px; color: var(--text-muted);">
+                        {{ active_plan.completed_sessions }} of {{ active_plan.total_sessions }} sessions completed
+                    </p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm no-print" onclick="window.print()">🖨️ Print</button>
+            </div>
 
-    <footer>
-        AI-Powered Smart Study Assistant | Learn • Practice • Improve
-    </footer>
+            {% set pct = ((active_plan.completed_sessions / active_plan.total_sessions) * 100)|round|int if active_plan.total_sessions else 0 %}
+            <div class="progress-bar-track" style="margin-bottom: 18px;">
+                <div class="progress-bar-fill" style="width: {{ pct }}%;"></div>
+            </div>
 
-</main>
-</body>
-</html>
+            {% for day in active_days %}
+                <div class="concept-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h4>Day {{ day.day }} {% if day.date_label %}<span style="color: var(--text-muted); font-weight: 500;">({{ day.date_label }})</span>{% endif %}</h4>
+                        <span class="badge badge-primary">{{ day.sessions|length }} sessions</span>
+                    </div>
+                    {% for sess in day.sessions %}
+                        <div class="session-row {% if sess.is_completed %}is-done{% endif %}" data-session-row="{{ sess.session_id }}">
+                            <div>
+                                <div style="font-size: 12px; font-weight: 700; color: var(--primary);">{{ sess.time_slot }}</div>
+                                <strong class="session-subject">{{ sess.subject_name }}</strong>
+                                <div style="font-size: 12.5px; color: var(--text-muted);">{{ sess.focus_topic }} &bull; {{ sess.duration_minutes }} min</div>
+                            </div>
+                            <button
+                                type="button"
+                                class="btn btn-sm no-print {% if sess.is_completed %}btn-success{% else %}btn-secondary{% endif %}"
+                                onclick="togglePlannerSession({{ sess.session_id }}, this)"
+                            >
+                                {% if sess.is_completed %}✓ Done{% else %}Mark Done{% endif %}
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <h2>📚 Your Personalized Study Timetable</h2>
+            <p style="color: var(--text-muted); margin-top: 10px; font-size: 14px;">
+                Select your subjects on the left and click <strong>Generate &amp; Save Timetable</strong>.
+                StudyAI prioritizes pending or lower-scoring subjects and balances active recall slots automatically.
+            </p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}Paragraph Analyzer{% endblock %}
+{% block page_title %}Paragraph &amp; Concept Analyzer 🔬{% endblock %}
+{% block page_subtitle %}Deep breakdown of topics, concepts, keywords, explanations, and readability{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <h2>Analyze Paragraph or Study Notes</h2>
+        <span class="badge badge-primary">Topics • Concepts • Keywords • Explanations</span>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+            <div>
+                <label class="field-label" for="subject_id">Link Subject (Optional)</label>
+                <select id="subject_id" name="subject_id">
+                    <option value="">— General Notes —</option>
+                    {% for s in subjects %}
+                        <option value="{{ s.subject_id }}" {% if selected_subject_id == s.subject_id %}selected{% endif %}>{{ s.subject_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="field-label" for="notes">Paste Paragraph or Notes</label>
+            <textarea id="notes" name="notes" placeholder="Paste any academic paragraph, textbook section, or definition-heavy notes...">{{ original_text }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="field-label" for="file">Or Upload PDF / TXT Document</label>
+            <div class="dropzone">
+                <input type="file" id="file" name="file" accept=".pdf,.txt,.md">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">🔬 Analyze Text</button>
+            <label style="font-size: 13px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="checkbox" name="save_result" value="1" checked style="width: auto;">
+                Save analysis
+            </label>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="alert alert-error" style="margin-top: 16px;">{{ error }}</div>
+    {% endif %}
+</section>
+
+{% if analysis %}
+    <section class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-label">Word Count</span>
+            <span class="stat-value">{{ analysis.metrics.word_count }}</span>
+            <span class="stat-sub">{{ analysis.metrics.sentence_count }} sentences &bull; ~{{ analysis.metrics.reading_time_min }} min read</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Readability Score</span>
+            <span class="stat-value">{{ analysis.metrics.readability_score }}</span>
+            <span class="stat-sub">{{ analysis.metrics.complexity_level }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Lexical Diversity</span>
+            <span class="stat-value">{{ analysis.metrics.lexical_diversity }}%</span>
+            <span class="stat-sub">{{ analysis.metrics.unique_words }} unique terms</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Avg Sentence Length</span>
+            <span class="stat-value">{{ analysis.metrics.avg_sentence_length }}</span>
+            <span class="stat-sub">Engine: {{ analysis.engine_used }}</span>
+        </div>
+    </section>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Core Idea Overview</h2>
+            {% if original_text %}
+            <div class="btn-group no-print">
+                <form method="POST" action="{{ url_for('workspace_transfer') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target" value="quiz">
+                    <input type="hidden" name="notes" value="{{ original_text }}">
+                    <button type="submit" class="btn btn-secondary btn-sm">📝 Quiz From This</button>
+                </form>
+                <form method="POST" action="{{ url_for('workspace_transfer') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target" value="question_generator">
+                    <input type="hidden" name="notes" value="{{ original_text }}">
+                    <button type="submit" class="btn btn-secondary btn-sm">❓ 2/5/10M Questions</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        <p style="font-size: 15px; line-height: 1.75;">{{ analysis.overview }}</p>
+    </div>
+
+    {% if analysis.paragraph_analyses %}
+    <section class="panel">
+        <div class="panel-header">
+            <h2>📑 Complete Paragraph-by-Paragraph Analysis</h2>
+            <span class="badge badge-primary">{{ analysis.paragraph_analyses|length }} paragraph(s)</span>
+        </div>
+        {% for pa in analysis.paragraph_analyses %}
+            <div class="concept-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <h4>Paragraph {{ pa.index }} — {{ pa.theme }}</h4>
+                    <div class="btn-group">
+                        <span class="badge badge-primary">{{ pa.role }}</span>
+                        <span class="badge badge-muted">{{ pa.sentence_count }} sentences &bull; {{ pa.word_count }} words</span>
+                    </div>
+                </div>
+                <p style="font-size: 14px; margin-bottom: 6px;"><strong>Main Idea:</strong> {{ pa.main_idea }}</p>
+                <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 8px;"><strong>Synthesis:</strong> {{ pa.summary }}</p>
+                {% if pa.concepts %}
+                    <div class="keyword-cloud">
+                        {% for c_name in pa.concepts %}
+                            <span class="keyword-chip">{{ c_name }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if analysis.relations %}
+    <section class="panel">
+        <div class="panel-header">
+            <h2>🔗 Concept Relationships &amp; Cause-Effect Links</h2>
+            <span class="badge badge-success">{{ analysis.relations|length }} relations</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Concept / Subject</th>
+                        <th>Relationship</th>
+                        <th>Effect / Target</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in analysis.relations %}
+                    <tr>
+                        <td><strong>{{ r.subject }}</strong></td>
+                        <td><span class="badge badge-primary">{{ r.relation }}</span></td>
+                        <td>{{ r.object }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    <div class="grid-2">
+        <section class="panel">
+            <div class="panel-header">
+                <h2>📌 Detected Topics &amp; Themes</h2>
+                <span class="badge badge-primary">{{ analysis.topics|length }} topics</span>
+            </div>
+            {% for topic in analysis.topics %}
+                <div class="concept-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px;">
+                        <h4>{{ topic.name }}</h4>
+                        <span class="badge badge-success">{{ topic.relevance }}% relevance</span>
+                    </div>
+                    <p style="font-size: 13.5px; color: var(--text-muted);">{{ topic.summary }}</p>
+                </div>
+            {% endfor %}
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>💡 Concepts &amp; Explanations</h2>
+                <span class="badge badge-primary">{{ analysis.concepts|length }} concepts</span>
+            </div>
+            {% if analysis.concepts %}
+                {% for c in analysis.concepts %}
+                    <div class="concept-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                            <h4>{{ c.concept }}</h4>
+                            <span class="badge badge-muted">{{ c.source_type }}</span>
+                        </div>
+                        <p style="font-size: 13.5px; color: var(--text-muted);">{{ c.explanation }}</p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: var(--text-muted); font-size: 14px;">No distinct concepts extracted.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="grid-2">
+        <section class="panel">
+            <div class="panel-header">
+                <h2>🏷️ Extracted Keywords &amp; Keyphrases</h2>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Keyword / Phrase</th>
+                            <th>Category</th>
+                            <th>Hits</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kw in analysis.keywords %}
+                        <tr>
+                            <td><strong>{{ kw.term }}</strong></td>
+                            <td><span class="badge badge-primary">{{ kw.category }}</span></td>
+                            <td>{{ kw.frequency }}</td>
+                            <td>{{ kw.importance }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>🧩 Sentence Role Breakdown</h2>
+            </div>
+            {% for s in analysis.sentence_breakdown %}
+                <div class="concept-card">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                        <strong style="font-size: 12px; color: var(--text-muted);">Sentence {{ s.index }}</strong>
+                        <span class="badge badge-primary">{{ s.role }}</span>
+                    </div>
+                    <p style="font-size: 13.5px;">{{ s.text }}</p>
+                </div>
+            {% endfor %}
+        </section>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}StudyAI{% endblock %} | AI Smart Study Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+    <aside id="appSidebar" class="sidebar" aria-label="Primary Navigation">
+        <div class="brand">
+            <a href="{{ url_for('home') }}" class="brand-logo">
+                <span class="brand-badge">🎓</span>
+                <span>StudyAI</span>
+            </a>
+            <button type="button" class="sidebar-close" aria-label="Close navigation" onclick="toggleSidebar(false)">✕</button>
+        </div>
+
+        <nav class="nav-links">
+            <div class="menu-title">Workspace</div>
+            <a href="{{ url_for('home') }}" class="nav-link {% if active_endpoint == 'home' %}active{% endif %}">⌂ Dashboard</a>
+            <a href="{{ url_for('subjects') }}" class="nav-link {% if active_endpoint == 'subjects' %}active{% endif %}">📚 Subjects &amp; Marks</a>
+            <a href="{{ url_for('planner') }}" class="nav-link {% if active_endpoint == 'planner' %}active{% endif %}">🗓️ Study Planner</a>
+            <a href="{{ url_for('progress') }}" class="nav-link {% if active_endpoint == 'progress' %}active{% endif %}">📊 Progress &amp; Charts</a>
+
+            <div class="menu-title">AI Study Tools</div>
+            <a href="{{ url_for('summarizer') }}" class="nav-link {% if active_endpoint == 'summarizer' %}active{% endif %}">📄 Note &amp; PDF Summarizer</a>
+            <a href="{{ url_for('analyzer') }}" class="nav-link {% if active_endpoint == 'analyzer' %}active{% endif %}">🔬 Paragraph Analyzer</a>
+            <a href="{{ url_for('question_generator') }}" class="nav-link {% if active_endpoint == 'question_generator' %}active{% endif %}">❓ Important Questions</a>
+            <a href="{{ url_for('quiz') }}" class="nav-link {% if active_endpoint in ['quiz', 'quiz_review'] %}active{% endif %}">📝 AI MCQ Quiz</a>
+
+            <div class="menu-title">Account</div>
+            <a href="{{ url_for('profile') }}" class="nav-link {% if active_endpoint == 'profile' %}active{% endif %}">👤 Profile &amp; Security</a>
+            <a href="{{ url_for('logout') }}" class="nav-link nav-logout">🚪 Logout</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <strong>AI-Powered Learning</strong>
+            Study smarter with structured notes, active recall &amp; analytics.
+        </div>
+    </aside>
+
+    <main class="content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-btn" aria-label="Open menu" onclick="toggleSidebar(true)">☰</button>
+                <div>
+                    <h1>{% block page_title %}StudyAI Dashboard{% endblock %}</h1>
+                    <p>{% block page_subtitle %}Your personal AI-powered learning workspace{% endblock %}</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                {% block topbar_extra %}{% endblock %}
+                <a href="{{ url_for('profile') }}" class="profile-pill" title="View profile">
+                    <span class="profile-avatar">{{ (student_name or 'S')[0]|upper }}</span>
+                    <span>{{ student_name }}</span>
+                </a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="alert-close" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="app-footer">
+            AI Smart Study Assistant &bull; Learn • Analyze • Practice • Track ({{ current_year }})
+        </footer>
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,138 +1,165 @@
+{% extends "base.html" %}
+{% block title %}AI MCQ Quiz{% endblock %}
+{% block page_title %}Automatic MCQ Quiz Generator 📝{% endblock %}
+{% block page_subtitle %}Generate instant multiple-choice practice tests from any paragraph or PDF{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Quiz Generator | StudyAI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-
-<aside class="sidebar">
-    <h2>🎓 StudyAI</h2>
-    <p class="menu-title">MENU</p>
-
-    <a href="/">⌂ Dashboard</a>
-    <a href="/summarizer">📄 Note Summarizer</a>
-    <a href="/question-generator">❓ Question Generator</a>
-    <a href="/planner">🗓 Study Planner</a>
-    <a href="/quiz" class="active">📝 AI Quiz</a>
-    <a href="/progress">📊 Progress</a>
-
-    <div class="sidebar-bottom">
-        <h3>AI Powered Learning</h3>
-        <p>Study smarter, not harder.</p>
-    </div>
-</aside>
-
-<main class="content">
-
-    <header>
-        <div>
-            <h1>AI Quiz Generator 📝</h1>
-            <p>Test your knowledge with practice questions.</p>
+{% block content %}
+<section class="panel">
+    {% if not questions %}
+        <div class="panel-header">
+            <h2>Configure &amp; Generate Quiz</h2>
+            <span class="badge badge-primary">Auto-Graded with Explanations</span>
         </div>
-        <div class="profile">Student</div>
-    </header>
 
-    <section class="tool-box">
-        <h2>Create Your Practice Quiz</h2>
-        <p class="description">
-            Paste your notes or upload a PDF/TXT file to create MCQs.
-        </p>
-
-        {% if not questions %}
         <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="action" value="generate">
 
-            <label for="notes">Enter Your Study Notes</label>
-            <textarea
-                id="notes"
-                name="notes"
-                placeholder="Paste your notes here..."
-            >{{ original_text }}</textarea>
+            <div class="form-row">
+                <div>
+                    <label class="field-label" for="quiz_name">Quiz Title (Optional)</label>
+                    <input type="text" id="quiz_name" name="quiz_name" value="{{ quiz_name }}" placeholder="e.g. DBMS Normalization Practice">
+                </div>
+                <div>
+                    <label class="field-label" for="subject_id">Subject (Optional)</label>
+                    <select id="subject_id" name="subject_id">
+                        <option value="">— General —</option>
+                        {% for s in subjects %}
+                            <option value="{{ s.subject_id }}" {% if selected_subject_id == s.subject_id %}selected{% endif %}>{{ s.subject_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="num_questions">Questions</label>
+                    <select id="num_questions" name="num_questions">
+                        <option value="5" {% if num_questions == 5 %}selected{% endif %}>5 Questions</option>
+                        <option value="8" {% if num_questions == 8 %}selected{% endif %}>8 Questions</option>
+                        <option value="10" {% if num_questions == 10 %}selected{% endif %}>10 Questions</option>
+                        <option value="15" {% if num_questions == 15 %}selected{% endif %}>15 Questions</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="difficulty">Difficulty</label>
+                    <select id="difficulty" name="difficulty">
+                        <option value="easy" {% if difficulty == 'easy' %}selected{% endif %}>Easy</option>
+                        <option value="medium" {% if difficulty == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="hard" {% if difficulty == 'hard' %}selected{% endif %}>Hard</option>
+                    </select>
+                </div>
+            </div>
 
-            <div class="or-text">OR UPLOAD YOUR FILE</div>
+            <div class="form-group">
+                <label class="field-label" for="notes">Paste Paragraph or Study Notes</label>
+                <textarea id="notes" name="notes" placeholder="Paste your notes here to generate MCQs...">{{ original_text }}</textarea>
+            </div>
 
-            <label for="file">Choose PDF or TXT file</label>
-            <input type="file" id="file" name="file" accept=".pdf,.txt">
+            <div class="form-group">
+                <label class="field-label" for="file">Or Upload PDF / TXT Document</label>
+                <div class="dropzone">
+                    <input type="file" id="file" name="file" accept=".pdf,.txt,.md">
+                </div>
+            </div>
 
-            <button type="submit" class="summarize-btn">
-                ✨ Generate Quiz
-            </button>
+            <button type="submit" class="btn btn-primary">✨ Generate MCQ Quiz</button>
         </form>
-        {% endif %}
 
-        {% if error %}
-            <div class="error-box">{{ error }}</div>
-        {% endif %}
+    {% elif not submitted %}
+        <div class="panel-header">
+            <div>
+                <h2>{{ quiz_name or 'Practice Quiz' }}</h2>
+                <span class="badge badge-primary" style="margin-top: 6px;">{{ questions|length }} Questions &bull; {{ difficulty|capitalize }}</span>
+            </div>
+            <div class="badge badge-warning" id="quizTimerBadge">⏱ 00:00</div>
+        </div>
 
-        {% if questions %}
+        <form method="POST" id="quizAttemptForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="submit">
+            <input type="hidden" name="quiz_token" value="{{ quiz_token }}">
+            <input type="hidden" name="time_taken_seconds" id="timeTakenInput" value="0">
 
-            {% if not submitted %}
-            <form method="POST">
-                <input type="hidden" name="action" value="submit">
-
-                <h2 class="quiz-heading">📚 Your Practice Quiz</h2>
-
-                {% for q in questions %}
+            {% for q in questions %}
                 {% set q_index = loop.index0 %}
-
-                <div class="quiz-question">
-                    <h3>Question {{ loop.index }}</h3>
-                    <p>{{ q.question }}</p>
-
+                <div class="concept-card">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span class="badge badge-primary">Question {{ loop.index }} of {{ questions|length }}</span>
+                        <span class="badge badge-muted">{{ q.question_type or 'Concept' }}</span>
+                    </div>
+                    <h4 style="margin-bottom: 12px;">{{ q.question }}</h4>
                     {% for option in q.options %}
-                    <label class="quiz-option">
-                        <input
-                            type="radio"
-                            name="q{{ q_index }}"
-                            value="{{ option }}"
-                            required
-                        >
-                        {{ option }}
-                    </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="q{{ q_index }}" value="{{ loop.index0 }}" required>
+                            <span>{{ option }}</span>
+                        </label>
                     {% endfor %}
                 </div>
-                {% endfor %}
+            {% endfor %}
 
-                <button type="submit" class="summarize-btn">
-                    Submit Answers
-                </button>
-            </form>
-
-            {% else %}
-            <div class="result-box">
-                <h2>🎉 Quiz Result</h2>
-                <h3>Your Score: {{ score }} / {{ questions|length }}</h3>
-
-                {% for q in questions %}
-                <div class="quiz-question">
-                    <p>
-                        <strong>Question {{ loop.index }}:</strong>
-                        {{ q.question }}
-                    </p>
-                    <p>
-                        <strong>Correct Answer:</strong>
-                        {{ q.answer }}
-                    </p>
-                </div>
-                {% endfor %}
-
-                <a href="/quiz" class="back-link">Try Another Quiz</a>
+            <div class="btn-group" style="margin-top: 18px;">
+                <button type="submit" class="btn btn-primary">✅ Submit Quiz</button>
+                <a href="{{ url_for('quiz') }}" class="btn btn-secondary">Cancel</a>
             </div>
-            {% endif %}
+        </form>
 
-        {% endif %}
-    </section>
+    {% else %}
+        <div class="panel-header">
+            <div>
+                <h2>🎉 Quiz Complete: {{ quiz_name }}</h2>
+                <p style="color: var(--text-muted); font-size: 14px;">Your score has been saved to your academic progress tracker.</p>
+            </div>
+            <span class="badge {% if percentage >= 70 %}badge-success{% elif percentage >= 50 %}badge-warning{% else %}badge-danger{% endif %}" style="font-size: 15px; padding: 8px 14px;">
+                Score: {{ score }} / {{ review_items|length }} ({{ percentage }}%)
+            </span>
+        </div>
 
-    <a href="/" class="back-link">← Back to Dashboard</a>
+        {% for item in review_items %}
+            <div class="concept-card {% if item.is_correct %}quiz-review-correct{% else %}quiz-review-wrong{% endif %}">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <strong>Question {{ loop.index }}</strong>
+                    <span class="badge {% if item.is_correct %}badge-success{% else %}badge-danger{% endif %}">
+                        {% if item.is_correct %}✓ Correct{% else %}✕ Incorrect{% endif %}
+                    </span>
+                </div>
+                <p style="margin-bottom: 8px;">{{ item.question }}</p>
+                <p style="font-size: 13.5px;">
+                    <strong>Your Answer:</strong> {{ item.selected or 'Not answered' }} &nbsp;|&nbsp;
+                    <strong>Correct Answer:</strong> {{ item.answer }}
+                </p>
+                {% if item.explanation %}
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">
+                        💡 {{ item.explanation }}
+                    </p>
+                {% endif %}
+            </div>
+        {% endfor %}
 
-    <footer>
-        AI-Powered Smart Study Assistant | Learn • Practice • Improve
-    </footer>
+        <div class="btn-group" style="margin-top: 18px;">
+            <a href="{{ url_for('quiz') }}" class="btn btn-primary">Take Another Quiz</a>
+            <a href="{{ url_for('progress') }}" class="btn btn-secondary">View Progress Analytics</a>
+        </div>
+    {% endif %}
 
-</main>
-</body>
-</html>
+    {% if error %}
+        <div class="alert alert-error" style="margin-top: 16px;">{{ error }}</div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if questions and not submitted %}
+<script>
+    (function () {
+        let secs = 0;
+        const badge = document.getElementById('quizTimerBadge');
+        const hiddenInput = document.getElementById('timeTakenInput');
+        setInterval(function () {
+            secs += 1;
+            const m = String(Math.floor(secs / 60)).padStart(2, '0');
+            const s = String(secs % 60).padStart(2, '0');
+            if (badge) badge.textContent = '⏱ ' + m + ':' + s;
+            if (hiddenInput) hiddenInput.value = secs;
+        }, 1000);
+    })();
+</script>
+{% endif %}
+{% endblock %}

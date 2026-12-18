@@ -1,176 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Progress &amp; Analytics{% endblock %}
+{% block page_title %}Progress Tracking &amp; Analytics 📊{% endblock %}
+{% block page_subtitle %}Visualize quiz performance, subject-wise marks, study adherence, and saved AI materials{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Progress | Smart Study Assistant</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
 
-    <style>
-        .progress-container {
-            padding: 30px;
-        }
-
-        .progress-header {
-            margin-bottom: 25px;
-        }
-
-        .progress-header h1 {
-            font-size: 30px;
-            margin-bottom: 8px;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .stat-card {
-            background: white;
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-        }
-
-        .stat-card p {
-            color: #718096;
-            margin-bottom: 12px;
-        }
-
-        .stat-card h2 {
-            font-size: 30px;
-            color: #263b65;
-        }
-
-        .history-card {
-            background: white;
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-            overflow-x: auto;
-        }
-
-        .history-card h2 {
-            margin-bottom: 20px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 500px;
-        }
-
-        th, td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 1px solid #edf0f5;
-        }
-
-        th {
-            color: #64748b;
-            background: #f7f9fc;
-        }
-
-        .score {
-            font-weight: bold;
-            color: #16845b;
-        }
-
-        .empty-message {
-            color: #718096;
-            padding: 20px 0;
-        }
-
-        @media(max-width: 600px) {
-            .progress-container {
-                padding: 15px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="progress-container">
-
-    <div class="progress-header">
-        <h1>My Learning Progress 📊</h1>
-        <p>Track your quiz performance and learning journey.</p>
+{% block content %}
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Subjects Completed</span>
+        <span class="stat-value">{{ completed_subjects }}/{{ total_subjects }}</span>
+        <span class="stat-sub">{{ pending_subjects }} remaining</span>
     </div>
-
-    <div class="stats-grid">
-
-        <div class="stat-card">
-            <p>Total Subjects</p>
-            <h2>{{ total_subjects }}</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Completed Subjects</p>
-            <h2>{{ completed_subjects }}</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Quizzes Attempted</p>
-            <h2>{{ quizzes_attempted }}</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Average Score</p>
-            <h2>{{ average_score }}%</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Highest Score</p>
-            <h2>{{ highest_score }}%</h2>
-        </div>
-
+    <div class="stat-card">
+        <span class="stat-label">Marks Average &amp; GPA</span>
+        <span class="stat-value">{{ overall_marks_avg }}%</span>
+        <span class="stat-sub">GPA: {{ gpa }}/10</span>
     </div>
-
-    <div class="history-card">
-
-        <h2>Quiz Attempt History</h2>
-
-        {% if quiz_history %}
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Quiz Name</th>
-                    <th>Total Questions</th>
-                    <th>Correct Answers</th>
-                    <th>Score</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for quiz in quiz_history %}
-                <tr>
-                    <td>{{ quiz.quiz_name }}</td>
-                    <td>{{ quiz.total_questions }}</td>
-                    <td>{{ quiz.correct_answers }}</td>
-                    <td class="score">{{ quiz.score_percentage }}%</td>
-                    <td>{{ quiz.attempted_at }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-        {% else %}
-
-        <p class="empty-message">
-            No quiz attempts yet. Complete your first quiz to see your progress!
-        </p>
-
-        {% endif %}
-
+    <div class="stat-card">
+        <span class="stat-label">Quizzes Attempted</span>
+        <span class="stat-value">{{ quizzes_attempted }}</span>
+        <span class="stat-sub">Avg {{ average_score }}% &bull; Best {{ highest_score }}%</span>
     </div>
+    <div class="stat-card">
+        <span class="stat-label">Study Sessions Done</span>
+        <span class="stat-value">{{ planner_stats.completed_sessions or 0 }}/{{ planner_stats.total_sessions or 0 }}</span>
+        <span class="stat-sub">Saved AI notes: {{ saved_materials|length }}</span>
+    </div>
+</section>
 
+{% if recommendations %}
+<div class="flash-stack">
+    {% for rec in recommendations %}
+        <div class="alert alert-{{ rec.type }}">
+            <div><strong>{{ rec.title }}:</strong> {{ rec.detail }}</div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>📈 Quiz Score Trend</h2>
+            <span class="badge badge-primary">Chronological %</span>
+        </div>
+        <div class="chart-box">
+            <canvas id="quizTrendChart"></canvas>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>📚 Subject Marks Breakdown</h2>
+            <span class="badge badge-success">External (80) + Internal (20)</span>
+        </div>
+        <div class="chart-box">
+            <canvas id="subjectMarksChart"></canvas>
+        </div>
+    </section>
 </div>
 
-</body>
-</html>
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>🎯 Subject Syllabus Completion</h2>
+        </div>
+        <div class="chart-box" style="height: 240px;">
+            <canvas id="completionDoughnutChart"></canvas>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>🗓️ Study Timetable Adherence</h2>
+        </div>
+        <div class="chart-box" style="height: 240px;">
+            <canvas id="plannerDoughnutChart"></canvas>
+        </div>
+    </section>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>📝 Quiz Attempt History</h2>
+        <a href="{{ url_for('quiz') }}" class="btn btn-primary btn-sm">+ Take New Quiz</a>
+    </div>
+    {% if quiz_history %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Quiz Name</th>
+                        <th>Subject</th>
+                        <th>Difficulty</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Attempted</th>
+                        <th>Review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quiz in quiz_history %}
+                    <tr>
+                        <td><strong>{{ quiz.quiz_name }}</strong></td>
+                        <td>{{ quiz.subject_name or 'General' }}</td>
+                        <td><span class="badge badge-muted">{{ quiz.difficulty or 'Medium' }}</span></td>
+                        <td>{{ quiz.correct_answers }} / {{ quiz.total_questions }}</td>
+                        <td>
+                            <span class="badge {% if quiz.score_percentage >= 70 %}badge-success{% elif quiz.score_percentage >= 50 %}badge-warning{% else %}badge-danger{% endif %}">
+                                {{ quiz.score_percentage }}%
+                            </span>
+                        </td>
+                        <td>{{ quiz.attempted_at }}</td>
+                        <td><a href="{{ url_for('quiz_review', quiz_id=quiz.quiz_id) }}" class="btn btn-secondary btn-sm">Review</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: var(--text-muted); font-size: 14px;">No quiz attempts yet. Take an AI quiz to see your performance chart!</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>🗂️ Saved AI Summaries, Analyses &amp; Question Banks</h2>
+    </div>
+    {% if saved_materials %}
+        <div class="grid-3">
+            {% for item in saved_materials %}
+                <div class="concept-card" style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; gap: 8px;">
+                        <span class="badge badge-primary">{{ item.tool_type|capitalize }}</span>
+                        <form method="POST" action="{{ url_for('delete_material', material_id=item.material_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm">✕</button>
+                        </form>
+                    </div>
+                    <h4>{{ item.title }}</h4>
+                    {% if item.subject_name %}
+                        <div style="font-size: 12px; color: var(--primary); font-weight: 600;">{{ item.subject_name }}</div>
+                    {% endif %}
+                    <p style="font-size: 12.5px; color: var(--text-muted);">{{ item.source_excerpt[:140] }}...</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="color: var(--text-muted); font-size: 14px;">No saved study materials yet. Use the Summarizer, Paragraph Analyzer, or Question Generator to save items.</p>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        if (typeof Chart === 'undefined') return;
+        const quizData = {{ quiz_chart_json|safe }};
+        const marksData = {{ marks_chart_json|safe }};
+
+        const quizCtx = document.getElementById('quizTrendChart');
+        if (quizCtx) {
+            new Chart(quizCtx, {
+                type: 'line',
+                data: {
+                    labels: quizData.labels.length ? quizData.labels : ['No Quizzes Yet'],
+                    datasets: [{
+                        label: 'Score (%)',
+                        data: quizData.scores.length ? quizData.scores : [0],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.14)',
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#4f46e5'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 100 } }
+                }
+            });
+        }
+
+        const marksCtx = document.getElementById('subjectMarksChart');
+        if (marksCtx) {
+            new Chart(marksCtx, {
+                type: 'bar',
+                data: {
+                    labels: marksData.labels.length ? marksData.labels : ['No Scored Subjects'],
+                    datasets: [
+                        {
+                            label: 'External (/80)',
+                            data: marksData.external.length ? marksData.external : [0],
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Internal (/20)',
+                            data: marksData.internal.length ? marksData.internal : [0],
+                            backgroundColor: '#0ea5e9',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, min: 0, max: 100 }
+                    }
+                }
+            });
+        }
+
+        const compCtx = document.getElementById('completionDoughnutChart');
+        if (compCtx) {
+            const done = {{ completed_subjects|default(0) }};
+            const pend = {{ pending_subjects|default(0) }};
+            new Chart(compCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Pending'],
+                    datasets: [{
+                        data: (done + pend) > 0 ? [done, pend] : [0, 1],
+                        backgroundColor: ['#10b981', '#e2e8f0']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '66%' }
+            });
+        }
+
+        const planCtx = document.getElementById('plannerDoughnutChart');
+        if (planCtx) {
+            const sDone = {{ planner_stats.completed_sessions or 0 }};
+            const sRem = Math.max(0, {{ planner_stats.total_sessions or 0 }} - sDone);
+            new Chart(planCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed Sessions', 'Remaining Sessions'],
+                    datasets: [{
+                        data: (sDone + sRem) > 0 ? [sDone, sRem] : [0, 1],
+                        backgroundColor: ['#4f46e5', '#e2e8f0']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '66%' }
+            });
+        }
+    })();
+</script>
+{% endblock %}

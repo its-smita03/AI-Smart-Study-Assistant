@@ -1,96 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Note &amp; PDF Summarizer{% endblock %}
+{% block page_title %}AI Note &amp; PDF Summarizer 📄{% endblock %}
+{% block page_subtitle %}Convert lengthy lecture notes or PDFs into clear, structured summaries{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Note Summarizer | StudyAI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-
-<aside class="sidebar">
-    <h2>🎓 StudyAI</h2>
-
-    <p class="menu-title">MENU</p>
-
-    <a href="/">⌂ Dashboard</a>
-    <a href="/summarizer" class="active">📄 Note Summarizer</a>
-    <a href="/#questions">❓ Question Generator</a>
-    <a href="/#planner">🗓 Study Planner</a>
-    <a href="/#quiz">📝 AI Quiz</a>
-    <a href="/#progress">📊 Progress</a>
-
-    <div class="sidebar-bottom">
-        <h3>AI Powered Learning</h3>
-        <p>Study smarter, not harder.</p>
-    </div>
-</aside>
-
-<main class="content">
-
-    <header>
-        <div>
-            <h1>Note Summarizer 📄</h1>
-            <p>Convert your lengthy notes into short summaries.</p>
+{% block content %}
+<div class="grid-2" style="grid-template-columns: 1.35fr 0.9fr; align-items: start;">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Summarize Study Material</h2>
+            <span class="badge badge-primary">PDF / TXT / MD up to 10 MB</span>
         </div>
-        <div class="profile">Student</div>
-    </header>
-
-    <section class="tool-box">
-
-        <h2>Summarize Your Study Notes</h2>
-
-        <p class="description">
-            Enter your notes or upload a PDF/TXT file to generate
-            a short summary.
-        </p>
 
         <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label for="notes">Enter Your Notes</label>
+            <div class="form-row">
+                <div>
+                    <label class="field-label" for="mode">Summary Style</label>
+                    <select id="mode" name="mode">
+                        <option value="concise" {% if mode == 'concise' %}selected{% endif %}>Concise Paragraph</option>
+                        <option value="bullets" {% if mode == 'bullets' %}selected{% endif %}>Structured Bullet Points</option>
+                        <option value="detailed" {% if mode == 'detailed' %}selected{% endif %}>Detailed Study Guide</option>
+                        <option value="key_takeaways" {% if mode == 'key_takeaways' %}selected{% endif %}>Rapid Exam Takeaways</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="length">Summary Length</label>
+                    <select id="length" name="length">
+                        <option value="short" {% if length == 'short' %}selected{% endif %}>Short (~22%)</option>
+                        <option value="medium" {% if length == 'medium' %}selected{% endif %}>Balanced (~35%)</option>
+                        <option value="long" {% if length == 'long' %}selected{% endif %}>Comprehensive (~50%)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="subject_id">Link Subject (Optional)</label>
+                    <select id="subject_id" name="subject_id">
+                        <option value="">— General Notes —</option>
+                        {% for s in subjects %}
+                            <option value="{{ s.subject_id }}" {% if selected_subject_id == s.subject_id %}selected{% endif %}>{{ s.subject_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-            <textarea
-                id="notes"
-                name="notes"
-                placeholder="Paste your study notes here..."
-            >{{ original_text if not error else '' }}</textarea>
+            <div class="form-group">
+                <label class="field-label" for="notes">Paste Your Study Notes</label>
+                <textarea id="notes" name="notes" placeholder="Paste textbook excerpts, lecture transcripts, or revision notes here...">{{ original_text }}</textarea>
+            </div>
 
-            <div class="or-text">OR UPLOAD YOUR FILE</div>
+            <div class="form-group">
+                <label class="field-label" for="file">Or Upload PDF / TXT Document</label>
+                <div class="dropzone">
+                    <input type="file" id="file" name="file" accept=".pdf,.txt,.md">
+                </div>
+            </div>
 
-            <label for="file">Choose PDF or TXT file</label>
-            <input
-                type="file"
-                id="file"
-                name="file"
-                accept=".pdf,.txt"
-            >
-
-            <button type="submit" class="summarize-btn">
-                ✨ Generate Summary
-            </button>
-
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">✨ Generate Summary</button>
+                <label style="font-size: 13px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                    <input type="checkbox" name="save_result" value="1" checked style="width: auto;">
+                    Save to history
+                </label>
+            </div>
         </form>
 
         {% if error %}
-            <div class="error-box">{{ error }}</div>
+            <div class="alert alert-error" style="margin-top: 16px;">{{ error }}</div>
         {% endif %}
 
-        {% if summary %}
-            <div class="result-box">
-                <h2>✨ Your Summary</h2>
-                <p>{{ summary }}</p>
+        {% if summary_data %}
+            <div class="result-surface" id="summaryOutput">
+                <div class="panel-header">
+                    <h3>✨ Generated Summary</h3>
+                    <div class="btn-group no-print">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextById('summaryCopyTarget', this)">📋 Copy</button>
+                    </div>
+                </div>
+
+                <div class="meta-strip">
+                    <span class="badge badge-primary">{{ summary_data.engine_used }}</span>
+                    <span class="badge badge-success">{{ summary_data.reduction_percent }}% shorter ({{ summary_data.summary_words }} / {{ summary_data.original_words }} words)</span>
+                    <span class="badge badge-muted">~{{ summary_data.reading_time_saved_min }} min saved</span>
+                    {% if summary_data.page_count and summary_data.page_count > 1 %}
+                        <span class="badge badge-muted">{{ summary_data.page_count }} PDF pages</span>
+                    {% endif %}
+                    {% if summary_data.was_truncated %}
+                        <span class="badge badge-warning">Large file trimmed at 250k chars</span>
+                    {% endif %}
+                </div>
+
+                <div id="summaryCopyTarget" class="summary-body">{{ summary_data.summary_text }}</div>
+
+                {% if summary_data.definitions %}
+                    <div style="margin-top: 18px;">
+                        <strong style="font-size: 13.5px; color: var(--primary);">📖 Key Definitions From Material</strong>
+                        <div style="margin-top: 8px;">
+                            {% for d in summary_data.definitions %}
+                                <div class="concept-card" style="padding: 12px;">
+                                    <h4>{{ d.term }}</h4>
+                                    <p style="font-size: 13.5px; color: var(--text-muted);">{{ d.definition }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if summary_data.important_concepts %}
+                    <div style="margin-top: 16px;">
+                        <strong style="font-size: 13.5px; color: var(--primary);">💡 Important Concepts</strong>
+                        <div style="margin-top: 8px;">
+                            {% for c in summary_data.important_concepts %}
+                                <div class="concept-card" style="padding: 12px;">
+                                    <h4>{{ c.concept }}</h4>
+                                    <p style="font-size: 13.5px; color: var(--text-muted);">{{ c.explanation }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if summary_data.key_points %}
+                    <div style="margin-top: 16px;">
+                        <strong style="font-size: 13.5px; color: var(--primary);">📌 Core Key Points</strong>
+                        <ul style="padding-left: 20px; margin-top: 8px; font-size: 14px; line-height: 1.65;">
+                            {% for pt in summary_data.key_points %}
+                                <li style="margin-bottom: 6px;">{{ pt }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {% if summary_data.key_topics %}
+                    <div style="margin-top: 16px;">
+                        <strong style="font-size: 13px; color: var(--text-muted);">Detected Key Topics:</strong>
+                        <div class="keyword-cloud" style="margin-top: 8px;">
+                            {% for topic in summary_data.key_topics %}
+                                <span class="keyword-chip">{{ topic }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if original_text %}
+                <div class="btn-group no-print" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
+                    <form method="POST" action="{{ url_for('workspace_transfer') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="target" value="analyzer">
+                        <input type="hidden" name="notes" value="{{ original_text }}">
+                        <button type="submit" class="btn btn-secondary btn-sm">🔬 Analyze Concepts</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('workspace_transfer') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="target" value="question_generator">
+                        <input type="hidden" name="notes" value="{{ original_text }}">
+                        <button type="submit" class="btn btn-secondary btn-sm">❓ Generate 2/5/10M Questions</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('workspace_transfer') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="target" value="quiz">
+                        <input type="hidden" name="notes" value="{{ original_text }}">
+                        <button type="submit" class="btn btn-secondary btn-sm">📝 Create MCQ Quiz</button>
+                    </form>
+                </div>
+                {% endif %}
             </div>
         {% endif %}
-
     </section>
 
-    <a href="/" class="back-link">← Back to Dashboard</a>
-
-    <footer>
-        AI-Powered Smart Study Assistant | Learn • Practice • Improve
-    </footer>
-
-</main>
-</body>
-</html>
+    <aside class="panel">
+        <div class="panel-header">
+            <h2>Saved Summaries</h2>
+            <span class="badge badge-muted">{{ history|length }} recent</span>
+        </div>
+        {% if history %}
+            {% for item in history %}
+                <div class="concept-card">
+                    <div style="display: flex; justify-content: space-between; align-items: start; gap: 8px;">
+                        <h4>{{ item.title }}</h4>
+                        <form method="POST" action="{{ url_for('delete_material', material_id=item.material_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm" title="Remove">✕</button>
+                        </form>
+                    </div>
+                    {% if item.subject_name %}
+                        <span class="badge badge-primary" style="margin-bottom: 8px;">{{ item.subject_name }}</span>
+                    {% endif %}
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+                        {{ (item.parsed.summary_text or '')[:180] }}{% if (item.parsed.summary_text or '')|length > 180 %}...{% endif %}
+                    </p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="font-size: 14px; color: var(--text-muted);">
+                Your saved summaries will appear here for quick exam revision.
+            </p>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

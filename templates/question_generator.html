@@ -1,97 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Important Questions Generator{% endblock %}
+{% block page_title %}Important Questions Generator ❓{% endblock %}
+{% block page_subtitle %}Exam-ready 2-mark, 5-mark, and 10-mark questions with model answer outlines{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Question Generator | StudyAI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-
-<aside class="sidebar">
-    <h2>🎓 StudyAI</h2>
-    <p class="menu-title">MENU</p>
-
-    <a href="/">⌂ Dashboard</a>
-    <a href="/summarizer">📄 Note Summarizer</a>
-    <a href="/question-generator" class="active">❓ Question Generator</a>
-    <a href="/#planner">🗓 Study Planner</a>
-    <a href="/#quiz">📝 AI Quiz</a>
-    <a href="/#progress">📊 Progress</a>
-
-    <div class="sidebar-bottom">
-        <h3>AI Powered Learning</h3>
-        <p>Study smarter, not harder.</p>
+{% block content %}
+<section class="panel no-print">
+    <div class="panel-header">
+        <h2>Generate Exam Question Bank</h2>
+        <span class="badge badge-primary">2-Mark • 5-Mark • 10-Mark Tiers</span>
     </div>
-</aside>
 
-<main class="content">
-
-    <header>
-        <div>
-            <h1>Important Question Generator ❓</h1>
-            <p>Generate study questions from your notes.</p>
-        </div>
-        <div class="profile">Student</div>
-    </header>
-
-    <section class="tool-box">
-        <h2>Generate Important Questions</h2>
-
-        <p class="description">
-            Paste your study notes or upload a PDF/TXT file.
-            StudyAI will create questions from the content.
-        </p>
-
-        <form method="POST" enctype="multipart/form-data">
-
-            <label for="notes">Enter Your Study Notes</label>
-
-            <textarea
-                id="notes"
-                name="notes"
-                placeholder="Paste your study notes here..."
-            >{{ original_text }}</textarea>
-
-            <div class="or-text">OR UPLOAD YOUR FILE</div>
-
-            <label for="file">Choose PDF or TXT file</label>
-            <input
-                type="file"
-                id="file"
-                name="file"
-                accept=".pdf,.txt"
-            >
-
-            <button type="submit" class="summarize-btn">
-                ✨ Generate Questions
-            </button>
-
-        </form>
-
-        {% if error %}
-            <div class="error-box">{{ error }}</div>
-        {% endif %}
-
-        {% if questions %}
-            <div class="result-box">
-                <h2>📚 Generated Questions</h2>
-                <ol class="question-list">
-                    {% for question in questions %}
-                        <li>{{ question }}</li>
-                    {% endfor %}
-                </ol>
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+            <div>
+                <label class="field-label" for="marks_filter">Question Weightage</label>
+                <select id="marks_filter" name="marks_filter">
+                    <option value="all" {% if marks_filter == 'all' %}selected{% endif %}>All Tiers (2, 5 &amp; 10 Marks)</option>
+                    <option value="2" {% if marks_filter == '2' %}selected{% endif %}>2-Mark Questions Only (Short Answer)</option>
+                    <option value="5" {% if marks_filter == '5' %}selected{% endif %}>5-Mark Questions Only (Medium Answer)</option>
+                    <option value="10" {% if marks_filter == '10' %}selected{% endif %}>10-Mark Questions Only (Long Essay)</option>
+                </select>
             </div>
+            <div>
+                <label class="field-label" for="subject_id">Link Subject (Optional)</label>
+                <select id="subject_id" name="subject_id">
+                    <option value="">— General Notes —</option>
+                    {% for s in subjects %}
+                        <option value="{{ s.subject_id }}" {% if selected_subject_id == s.subject_id %}selected{% endif %}>{{ s.subject_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="field-label" for="notes">Paste Study Notes</label>
+            <textarea id="notes" name="notes" placeholder="Paste chapter notes or upload a PDF to synthesize 2, 5, and 10-mark exam questions...">{{ original_text }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="field-label" for="file">Or Upload PDF / TXT Document</label>
+            <div class="dropzone">
+                <input type="file" id="file" name="file" accept=".pdf,.txt,.md">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">✨ Generate Questions</button>
+            <label style="font-size: 13px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="checkbox" name="save_result" value="1" checked style="width: auto;">
+                Save question set
+            </label>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="alert alert-error" style="margin-top: 16px;">{{ error }}</div>
+    {% endif %}
+</section>
+
+{% if question_bank %}
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>📚 Exam Question Paper</h2>
+                <span class="badge badge-primary" style="margin-top: 6px;">{{ question_bank.engine_used }}</span>
+            </div>
+            <div class="btn-group no-print">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Print / Save PDF</button>
+            </div>
+        </div>
+
+        {% if question_bank.two_mark %}
+        <div style="margin-top: 14px;">
+            <h3 style="margin-bottom: 12px; color: var(--primary);">Section A — 2-Mark Questions (Short Answer / Definitions)</h3>
+            {% for q in question_bank.two_mark %}
+                <div class="question-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
+                        <span class="badge badge-success">2 Marks</span>
+                        <span class="badge badge-muted">{{ q.bloom_level }} &bull; {{ q.topic }}</span>
+                    </div>
+                    <h4>{{ loop.index }}. {{ q.question }}</h4>
+                    {% if q.answer_outline %}
+                    <details class="answer-outline">
+                        <summary style="cursor: pointer; font-weight: 600; color: var(--primary);">Show Model Answer Key Points</summary>
+                        <ul>
+                            {% for pt in q.answer_outline %}
+                                <li>{{ pt }}</li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
         {% endif %}
-    </section>
 
-    <a href="/" class="back-link">← Back to Dashboard</a>
+        {% if question_bank.five_mark %}
+        <div style="margin-top: 24px;">
+            <h3 style="margin-bottom: 12px; color: var(--primary);">Section B — 5-Mark Questions (Structured Explanations)</h3>
+            {% for q in question_bank.five_mark %}
+                <div class="question-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
+                        <span class="badge badge-warning">5 Marks</span>
+                        <span class="badge badge-muted">{{ q.bloom_level }} &bull; {{ q.topic }}</span>
+                    </div>
+                    <h4>{{ loop.index }}. {{ q.question }}</h4>
+                    {% if q.answer_outline %}
+                    <details class="answer-outline">
+                        <summary style="cursor: pointer; font-weight: 600; color: var(--primary);">Show Marking Rubric &amp; Points</summary>
+                        <ul>
+                            {% for pt in q.answer_outline %}
+                                <li>{{ pt }}</li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
 
-    <footer>
-        AI-Powered Smart Study Assistant | Learn • Practice • Improve
-    </footer>
-
-</main>
-</body>
-</html>
+        {% if question_bank.ten_mark %}
+        <div style="margin-top: 24px;">
+            <h3 style="margin-bottom: 12px; color: var(--primary);">Section C — 10-Mark Questions (Long Essay &amp; Analysis)</h3>
+            {% for q in question_bank.ten_mark %}
+                <div class="question-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
+                        <span class="badge badge-danger">10 Marks</span>
+                        <span class="badge badge-muted">{{ q.bloom_level }} &bull; {{ q.topic }}</span>
+                    </div>
+                    <h4>{{ loop.index }}. {{ q.question }}</h4>
+                    {% if q.answer_outline %}
+                    <details class="answer-outline">
+                        <summary style="cursor: pointer; font-weight: 600; color: var(--primary);">Show Essay Structure &amp; Rubric</summary>
+                        <ul>
+                            {% for pt in q.answer_outline %}
+                                <li>{{ pt }}</li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
