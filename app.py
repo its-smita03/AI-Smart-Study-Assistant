@@ -270,7 +270,7 @@ def home():
 
             cursor.execute(
                 """
-                SELECT quiz_id, quiz_name, total_questions, correct_answers, score_percentage, attempted_at
+               SELECT result_id, quiz_name, total_questions, correct_answers, score_percentage, attempted_at
                 FROM quiz_results
                 WHERE student_id = %s
                 ORDER BY attempted_at DESC
@@ -968,6 +968,9 @@ def quiz():
 
 @app.route("/quiz/review/<int:quiz_id>")
 @login_required
+
+@app.route("/quiz/review/<int:quiz_id>")
+@login_required
 def quiz_review(quiz_id):
     with db_cursor(dictionary=True) as (cursor, _):
         cursor.execute(
@@ -975,20 +978,28 @@ def quiz_review(quiz_id):
             SELECT q.*, s.subject_name
             FROM quiz_results q
             LEFT JOIN subjects s ON q.subject_id = s.subject_id
-            WHERE q.quiz_id = %s AND q.student_id = %s
+            WHERE q.result_id = %s AND q.student_id = %s
             """,
             (quiz_id, session["student_id"]),
         )
         record = cursor.fetchone()
+
     if not record:
         abort(404)
+
     details = []
     if record.get("details_json"):
         try:
             details = json.loads(record["details_json"])
         except Exception:
             details = []
-    return render_template("quiz_review.html", quiz=record, details=details)
+
+    return render_template(
+        "quiz_review.html",
+        quiz=record,
+        details=details
+    )
+
 
 
 # ---------- SUBJECT MANAGEMENT & MARKS ----------
