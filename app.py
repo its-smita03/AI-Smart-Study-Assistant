@@ -968,9 +968,6 @@ def quiz():
 
 @app.route("/quiz/review/<int:quiz_id>")
 @login_required
-
-@app.route("/quiz/review/<int:quiz_id>")
-@login_required
 def quiz_review(quiz_id):
     with db_cursor(dictionary=True) as (cursor, _):
         cursor.execute(
@@ -1210,7 +1207,7 @@ def progress():
 
             cursor.execute(
                 """
-                SELECT q.quiz_id, q.quiz_name, q.total_questions, q.correct_answers,
+                SELECT q.result_id AS quiz_id, q.quiz_name, q.total_questions, q.correct_answers,
                        q.score_percentage, q.difficulty, q.attempted_at, q.details_json,
                        s.subject_name
                 FROM quiz_results q
