@@ -270,7 +270,13 @@ def home():
 
             cursor.execute(
                 """
-               SELECT result_id, quiz_name, total_questions, correct_answers, score_percentage, attempted_at
+                SELECT
+                    result_id,
+                    quiz_name,
+                    total_questions,
+                    correct_answers,
+                    score_percentage,
+                    attempted_at
                 FROM quiz_results
                 WHERE student_id = %s
                 ORDER BY attempted_at DESC
