@@ -2,7 +2,7 @@
 ## Live Demo
 
 **Try the Live Application:**  
-https://ai-smart-study-assistant-nh96.onrender.com
+https://ai-smart-study-assistant-1-j39u.onrender.com?utm_source=chatgpt.com
 
 **Project:** AI-Powered Smart Study Assistant
 
