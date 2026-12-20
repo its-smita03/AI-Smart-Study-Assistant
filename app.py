@@ -1476,8 +1476,11 @@ def register():
     return render_template("register.html", name="", email="")
 
 
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    import time
+
     if "student_id" in session:
         return redirect(url_for("home"))
 
@@ -1486,31 +1489,91 @@ def login():
         password = request.form.get("password", "")
 
         if not email or not password:
-            return render_template("login.html", error="Please enter your email and password.", email=email)
-
-        try:
-            with db_cursor(dictionary=True) as (cursor, _):
-                cursor.execute("SELECT * FROM students WHERE email = %s", (email,))
-                student = cursor.fetchone()
-
-            if student and student["password_hash"] and check_password_hash(student["password_hash"], password):
-                csrf = session.get("_csrf_token")
-                session.clear()
-                if csrf:
-                    session["_csrf_token"] = csrf
-                session["student_id"] = student["student_id"]
-                session["student_name"] = student["student_name"]
-                return redirect(url_for("home"))
-
-            return render_template("login.html", error="Invalid email or password.", email=email)
-        except Exception as exc:
             return render_template(
                 "login.html",
-                error=_safe_error_message(exc, "Login service temporarily unavailable."),
-                email=email,
+                error="Please enter your email and password.",
+                email=email
+            )
+
+        try:
+            total_start = time.perf_counter()
+
+            # Database query timing
+            db_start = time.perf_counter()
+
+            with db_cursor(dictionary=True) as (cursor, _):
+                cursor.execute(
+                    """
+                    SELECT student_id, student_name, password_hash
+                    FROM students
+                    WHERE email = %s
+                    LIMIT 1
+                    """,
+                    (email,)
+                )
+                student = cursor.fetchone()
+
+            db_time = time.perf_counter() - db_start
+
+            # Password verification timing
+            hash_start = time.perf_counter()
+
+            valid_password = (
+                student
+                and student["password_hash"]
+                and check_password_hash(
+                    student["password_hash"], password
+                )
+            )
+
+            hash_time = time.perf_counter() - hash_start
+
+            if valid_password:
+                csrf = session.get("_csrf_token")
+                session.clear()
+
+                if csrf:
+                    session["_csrf_token"] = csrf
+
+                session["student_id"] = student["student_id"]
+                session["student_name"] = student["student_name"]
+
+                app.logger.info(
+                    "LOGIN TIMING: DB=%.3fs HASH=%.3fs TOTAL=%.3fs",
+                    db_time,
+                    hash_time,
+                    time.perf_counter() - total_start
+                )
+
+                return redirect(url_for("home"))
+
+            app.logger.info(
+                "LOGIN TIMING: DB=%.3fs HASH=%.3fs TOTAL=%.3fs",
+                db_time,
+                hash_time,
+                time.perf_counter() - total_start
+            )
+
+            return render_template(
+                "login.html",
+                error="Invalid email or password.",
+                email=email
+            )
+
+        except Exception as exc:
+            app.logger.exception("Login processing failed")
+
+            return render_template(
+                "login.html",
+                error=_safe_error_message(
+                    exc,
+                    "Login service temporarily unavailable."
+                ),
+                email=email
             )
 
     return render_template("login.html", email="")
+
 
 
 @app.route("/logout")
