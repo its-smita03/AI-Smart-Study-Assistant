@@ -269,82 +269,81 @@ def workspace_transfer():
 
 # ---------- HOME DASHBOARD ----------
 
+
 @app.route("/")
 @login_required
 def home():
     student_id = session["student_id"]
+    total_start = time.perf_counter()
+
     try:
+        part_start = time.perf_counter()
         subject_rows = _get_student_subjects(student_id)
         subject_summary = enrich_subjects(subject_rows)
+        print(f"HOME TIMING: subjects = {time.perf_counter() - part_start:.3f}s", flush=True)
 
         with db_cursor(dictionary=True) as (cursor, _):
-            cursor.execute(
-                """
-                SELECT
-                    COUNT(*) AS quizzes_attempted,
-                    COALESCE(AVG(score_percentage), 0) AS average_score,
-                    COALESCE(MAX(score_percentage), 0) AS highest_score
+            part_start = time.perf_counter()
+            cursor.execute("""
+                SELECT COUNT(*) AS quizzes_attempted,
+                       COALESCE(AVG(score_percentage), 0) AS average_score,
+                       COALESCE(MAX(score_percentage), 0) AS highest_score
                 FROM quiz_results
                 WHERE student_id = %s
-                """,
-                (student_id,),
-            )
+            """, (student_id,))
             quiz_stats = cursor.fetchone()
+            print(f"HOME TIMING: quiz stats = {time.perf_counter() - part_start:.3f}s", flush=True)
 
-            cursor.execute(
-                """
-                SELECT
-                    result_id,
-                    quiz_name,
-                    total_questions,
-                    correct_answers,
-                    score_percentage,
-                    attempted_at
+            part_start = time.perf_counter()
+            cursor.execute("""
+                SELECT result_id, quiz_name, total_questions,
+                       correct_answers, score_percentage, attempted_at
                 FROM quiz_results
                 WHERE student_id = %s
                 ORDER BY attempted_at DESC
                 LIMIT 4
-                """,
-                (student_id,),
-            )
+            """, (student_id,))
             recent_quizzes = cursor.fetchall()
+            print(f"HOME TIMING: recent quizzes = {time.perf_counter() - part_start:.3f}s", flush=True)
 
-            cursor.execute(
-                """
+            part_start = time.perf_counter()
+            cursor.execute("""
                 SELECT COUNT(*) AS total_sessions,
                        COALESCE(SUM(is_completed = 1), 0) AS completed_sessions
                 FROM study_plan_sessions
                 WHERE student_id = %s
-                """,
-                (student_id,),
-            )
+            """, (student_id,))
             planner_stats = cursor.fetchone()
+            print(f"HOME TIMING: planner stats = {time.perf_counter() - part_start:.3f}s", flush=True)
 
-            cursor.execute(
-                """
-                SELECT sp.session_id, sp.time_slot, sp.subject_name, sp.focus_topic,
-                       sp.priority, sp.is_completed, sp.session_date, sp.day_number
+            part_start = time.perf_counter()
+            cursor.execute("""
+                SELECT sp.session_id, sp.time_slot, sp.subject_name,
+                       sp.focus_topic, sp.priority, sp.is_completed,
+                       sp.session_date, sp.day_number
                 FROM study_plan_sessions sp
                 INNER JOIN (
-                    SELECT plan_id FROM study_plans WHERE student_id = %s ORDER BY created_at DESC LIMIT 1
+                    SELECT plan_id
+                    FROM study_plans
+                    WHERE student_id = %s
+                    ORDER BY created_at DESC
+                    LIMIT 1
                 ) latest ON sp.plan_id = latest.plan_id
                 WHERE sp.student_id = %s
                 ORDER BY sp.day_number ASC, sp.session_id ASC
                 LIMIT 5
-                """,
-                (student_id, student_id),
-            )
+            """, (student_id, student_id))
             upcoming_sessions = cursor.fetchall()
+            print(f"HOME TIMING: upcoming sessions = {time.perf_counter() - part_start:.3f}s", flush=True)
 
-            cursor.execute(
-                """
+            part_start = time.perf_counter()
+            cursor.execute("""
                 SELECT COUNT(*) AS saved_materials
                 FROM study_materials_history
                 WHERE student_id = %s
-                """,
-                (student_id,),
-            )
+            """, (student_id,))
             materials_count = cursor.fetchone()["saved_materials"]
+            print(f"HOME TIMING: materials count = {time.perf_counter() - part_start:.3f}s", flush=True)
 
         quotes = [
             "Success is the sum of small efforts repeated every day.",
@@ -358,7 +357,8 @@ def home():
 
         recommendations = build_recommendations(subject_summary, quiz_stats, planner_stats)
 
-        return render_template(
+        part_start = time.perf_counter()
+        response = render_template(
             "index.html",
             total_subjects=subject_summary["total_subjects"],
             completed_subjects=subject_summary["completed_subjects"],
@@ -376,6 +376,10 @@ def home():
             recommendations=recommendations[:2],
             daily_quote=random.choice(quotes),
         )
+        print(f"HOME TIMING: template = {time.perf_counter() - part_start:.3f}s", flush=True)
+        print(f"HOME TIMING: TOTAL = {time.perf_counter() - total_start:.3f}s", flush=True)
+        return response
+
     except Exception as exc:
         flash(_safe_error_message(exc, "Could not load dashboard metrics."), "error")
         return render_template(
