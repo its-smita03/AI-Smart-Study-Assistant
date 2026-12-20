@@ -8,6 +8,8 @@ import os
 import random
 import re
 import secrets
+import time
+from flask import g
 
 from dotenv import load_dotenv
 from flask import (
@@ -41,6 +43,28 @@ load_dotenv()
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+@app.before_request
+def start_request_timer():
+    g.request_start_time = time.perf_counter()
+
+
+@app.after_request
+def log_request_timer(response):
+    start = getattr(g, "request_start_time", None)
+
+    if start is not None:
+        duration = time.perf_counter() - start
+
+        app.logger.info(
+            "REQUEST TIMING: %s %s | %.3f seconds | HTTP %s",
+            request.method,
+            request.path,
+            duration,
+            response.status_code,
+        )
+
+    return response
 
 APP_ENV = os.getenv("APP_ENV", "development").lower()
 SECRET_KEY = os.getenv("SECRET_KEY")
