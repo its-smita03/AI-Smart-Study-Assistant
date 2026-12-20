@@ -56,12 +56,11 @@ def log_request_timer(response):
     if start is not None:
         duration = time.perf_counter() - start
 
-        app.logger.info(
-            "REQUEST TIMING: %s %s | %.3f seconds | HTTP %s",
-            request.method,
-            request.path,
-            duration,
-            response.status_code,
+        print(
+            f"REQUEST TIMING: {request.method} {request.path} "
+            f"| {duration:.3f} seconds "
+            f"| HTTP {response.status_code}",
+            flush=True
         )
 
     return response
